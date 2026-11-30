@@ -55,14 +55,20 @@
     "config.critical_combat.blade_weak_block": "Weak Blade Blocking",
     "config.critical_combat.blade_weak_block.tooltip": "Whether blocking with BLADE-type weapons should be breakable by any hit. Setting this to false makes breaking block require an axe or a heavy weapon.",
 
+    "config.critical_combat.blades_block_explosions": "Blades Block Explosions",
+    "config.critical_combat.blades_block_explosions.tooltip": "Whether blocking with BLADE-type weapons (swords, etc.) blocks explosions.",
+
     "config.critical_combat.blade_block_timer": "Blade Block Duration",
-    "config.critical_combat.blade_block_timer.tooltip": "How many seconds you can hold block with a BLADE-type weapon before your block window closes.",
+    "config.critical_combat.blade_block_timer.tooltip": "How many seconds you can hold block with BLADE-type weapons before your block becomes \"weak\". Set to 0 for no limit.",
 
     "config.critical_combat.shield_block_timer": "Shield Block Duration",
-    "config.critical_combat.shield_block_timer.tooltip": "How many seconds you can hold block with a shield before your block window closes. Set to 0 for no limit, like vanilla.",
+    "config.critical_combat.shield_block_timer.tooltip": "How many seconds you can hold block with shields before your block becomes \"weak\". Set to 0 for no limit.",
 
-    "config.critical_combat.block_regen_timer": "Block Regeneration Time",
-    "config.critical_combat.block_regen_timer.tooltip": "How many seconds it takes for your block timer to fully refill after you stop blocking.",
+    "config.critical_combat.block_cooldown_weak": "Block Cooldown (Weak)",
+    "config.critical_combat.block_cooldown_weak.tooltip": "How long of a cooldown, in seconds, should be applied to items after a \"weak\" block.",
+
+    "config.critical_combat.block_cooldown_broken": "Block Cooldown (Broken)",
+    "config.critical_combat.block_cooldown_broken.tooltip": "How long of a cooldown, in seconds, should be applied when your block is broken (eg. when your shield is hit by an axe). In vanilla, this is 5 seconds.",
 
     "config.critical_combat.axes_disable_blocking": "Strong Axes",
     "config.critical_combat.axes_disable_blocking.tooltip": "Whether axes should be able to break past shields/blades. If set to false, only HEAVY-type weapons can break past shields/blades."

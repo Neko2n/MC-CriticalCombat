@@ -8,17 +8,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.nekotune.critical_combat.CCConfig;
-import dev.nekotune.critical_combat.mixin.MixinExtension;
-import dev.nekotune.critical_combat.mixin.minecraft.client.ItemInHandRendererMixin;
+import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.client.MinecraftMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.shared.PlayerMixin;
 import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
 import dev.nekotune.critical_combat.util.SoundOptions;
 import dev.nekotune.critical_combat.util.TickDataTracker;
 import net.minecraft.SharedConstants;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -33,6 +39,9 @@ import net.minecraft.world.phys.Vec2;
 @ParametersAreNonnullByDefault
 public final class CCPlayer_ {
 
+    public static final EntityDataAccessor<Float> DATA_HEAT = SynchedEntityData
+            .defineId(Player.class, EntityDataSerializers.FLOAT);
+
     /**
      * Returns the extension associated with the given player.
      * 
@@ -41,18 +50,15 @@ public final class CCPlayer_ {
      */
     @SuppressWarnings("unchecked")
     public static CCPlayer_ get(final Player player) {
-        return ((MixinExtension<CCPlayer_>) player).critical_combat$getExtension();
+        return ((ClassExtensionMixin<CCPlayer_>) player).critical_combat$getExtension();
     }
 
     public final Player player;
     public final CameraTracker cameraTracker;
     public final SlashTracker slashTracker = new SlashTracker();
-    public final BlockTracker blockTracker = new BlockTracker();
-    private float attackHeat = 0f;
+    public final BlockingTracker blockingTracker = new BlockingTracker();
     private int combatWearCooldownTicks = 0;
     private int swingFXCooldownTicks = 0;
-    private ItemStack previousHeldItem = ItemStack.EMPTY;
-    public int swapTicks = 0;
 
     public CCPlayer_(final Player player) {
         this.player = player;
@@ -60,33 +66,52 @@ public final class CCPlayer_ {
     }
 
     /**
-     * @see PlayerMixin#critical_combat$tickPlayerExtension
+     * @return The player's current "heat" (% damage with LIGHT-type weapons)
+     */
+    public float getAttackHeat() {
+        return this.player.getEntityData().get(DATA_HEAT);
+    }
+
+    private void setAttackHeat(final float heat) {
+        if (!this.player.level().isClientSide)
+            this.player.getEntityData().set(DATA_HEAT, heat);
+    }
+
+    /**
+     * @see PlayerMixin#critical_combat$hookDefineSynchedData
+     */
+    public void defineSynchedData(final SynchedEntityData.Builder builder) {
+        builder.define(CCPlayer_.DATA_HEAT, 0f);
+    }
+
+    /**
+     * @see PlayerMixin#critical_combat$hookTick
      */
     public void tick(final CallbackInfo ci) {
         this.cameraTracker.tick();
-        this.blockTracker.tick(this);
+        this.blockingTracker.tick(this);
 
         // Drain attack heat passively over time
         final float heatLoss = CCConfig.HEAT_DRAIN.get().floatValue() / SharedConstants.TICKS_PER_SECOND;
-        this.attackHeat = Math.clamp(this.attackHeat - heatLoss, 0f, 1f);
+        this.setAttackHeat(Math.clamp(this.getAttackHeat() - heatLoss, 0f, 1f));
 
         this.combatWearCooldownTicks = Math.max(this.combatWearCooldownTicks - 1, 0);
         this.swingFXCooldownTicks = Math.max(this.swingFXCooldownTicks - 1, 0);
 
-        this.tickSwapItem();
-    }
-
-    /**
-     * @see ItemInHandRendererMixin#critical_combat$useItemSwapScale
-     */
-    private void tickSwapItem() {
-        final ItemStack heldItem = this.player.getMainHandItem();
-        if (ItemStack.isSameItem(heldItem, this.previousHeldItem)) {
-            this.swapTicks++;
+        // Drain blocking strength while holding block
+        if (this.player.isBlocking()) {
+            final @Nullable ItemStack blockingItem = this.blockingTracker.lastBlockItem;
+            final @Nullable WeaponType heldWeaponType = blockingItem != null
+                    ? WeaponTypes.get(blockingItem.getItem())
+                    : null;
+            final float blockingStrengthDrainPerSecond = heldWeaponType == WeaponType.BLADE
+                    ? 1f * CCConfig.BLADE_BLOCK_TIMER.get().floatValue()
+                    : 1f * CCConfig.SHIELD_BLOCK_TIMER.get().floatValue();
+            this.blockingTracker.blockingStrengthDrainPerTick = blockingStrengthDrainPerSecond
+                    / SharedConstants.TICKS_PER_SECOND;
         } else {
-            this.swapTicks = 0;
+            this.blockingTracker.blockingStrengthDrainPerTick = 0f;
         }
-        this.previousHeldItem = heldItem;
     }
 
     /**
@@ -111,7 +136,7 @@ public final class CCPlayer_ {
                         float heatGain = CCConfig.HEAT_PER_HIT.get().floatValue();
                         if (heldWeaponType.shouldCrit(this.player, target))
                             heatGain *= 2f;
-                        this.attackHeat = Math.clamp(this.attackHeat + heatGain, 0f, 1f);
+                        this.setAttackHeat(Math.clamp(this.getAttackHeat() + heatGain, 0f, 1f));
                     }
 
                     // Play weapon-specific hit sounds
@@ -127,13 +152,17 @@ public final class CCPlayer_ {
     }
 
     /**
+     * Only runs on the server-side due to how {@link Player#hurt} works
+     * 
      * @see PlayerMixin#critical_combat$hookHurt
      */
     public void hurt(final DamageSource source, final float amount,
             final CallbackInfoReturnable<Boolean> cir) {
+
+        // Reset heat when you take damage
         if (cir.getReturnValue()) {
             if (CCConfig.HEAT_RESETS_ON_HURT.get())
-                this.attackHeat = 0f;
+                this.setAttackHeat(0f);
         }
     }
 
@@ -155,13 +184,6 @@ public final class CCPlayer_ {
     }
 
     /**
-     * @return The player's current "heat" (% damage with LIGHT-type weapons)
-     */
-    public float getHeat() {
-        return this.attackHeat;
-    }
-
-    /**
      * Starts a cooldown preventing the player's items from losing durability
      * when attacking enemies.
      * 
@@ -177,6 +199,62 @@ public final class CCPlayer_ {
      */
     public boolean shouldApplyCombatWear() {
         return this.combatWearCooldownTicks == 0;
+    }
+
+    /**
+     * Only runs on the server-side due to how {@link Player#hurt} works
+     * 
+     * @see PlayerMixin#critical_combat$hookHurtCurrentlyUsedShield
+     */
+    public void hurtCurrentlyUsedShield(final float damageAmount, final CallbackInfo ci) {
+        final @Nullable ItemStack blockingItem = this.blockingTracker.getLastBlockingItem();
+        if (blockingItem == null)
+            return;
+
+        final @Nullable WeaponType weaponType = WeaponTypes.get(blockingItem.getItem());
+        if (weaponType == WeaponType.BLADE) {
+            if (!this.player.level().isClientSide) {
+                this.player.awardStat(Stats.ITEM_USED.get(blockingItem.getItem()));
+            }
+
+            // Damage the blade item's durability
+            if (damageAmount >= 3.0f) {
+                final InteractionHand interactionHand = this.player.getUsedItemHand();
+                blockingItem.hurtAndBreak(1 + Mth.floor(damageAmount), this.player,
+                        Player.getSlotForHand(interactionHand));
+                if (blockingItem.isEmpty()) {
+                    if (interactionHand == InteractionHand.MAIN_HAND) {
+                        this.player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+                    } else {
+                        this.player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+                    }
+                    this.player.stopUsingItem();
+                    this.player.playSound(SoundEvents.ITEM_BREAK, 0.8f,
+                            0.8f + this.player.level().random.nextFloat() * 0.4f);
+                }
+            }
+            ci.cancel();
+        }
+
+        // Apply the damage to your block strength
+        final float bs = this.blockingTracker.blockingStrength - (damageAmount / 10f);
+        this.blockingTracker.blockingStrength = Mth.clamp(bs, 0f, 1f);
+    }
+
+    /**
+     * Only runs on the server-side due to how {@link Player#hurt} works
+     * 
+     * @see PlayerMixin#critical_combat$hookBlockUsingShield
+     */
+    public void blockUsingShield(final LivingEntity attacker, final CallbackInfo ci) {
+
+        // Getting hit while in weak block stops the block and puts a cooldown
+        final @Nullable ItemStack blockingItem = this.blockingTracker.getLastBlockingItem();
+        if (this.blockingTracker.isWeak() && blockingItem != null) {
+            this.player.stopUsingItem();
+            final int cdTicks = Mth.ceil(CCConfig.BLOCK_COOLDOWN_WEAK.get() * SharedConstants.TICKS_PER_SECOND);
+            player.getCooldowns().addCooldown(blockingItem.getItem(), cdTicks);
+        }
     }
 
     /**
@@ -203,7 +281,7 @@ public final class CCPlayer_ {
         }
     }
 
-    /** 
+    /**
      * Tracks the player's slashing direction
      */
     public static final class SlashTracker {
@@ -226,25 +304,37 @@ public final class CCPlayer_ {
     /**
      * Tracks information about the player's block (shielded state)
      */
-    public static final class BlockTracker {
+    public static final class BlockingTracker {
+        private static final float REGEN_PER_SECOND = 1f;
+        private static final int REGEN_DELAY_TICKS = 5;
         private int blockingTicks = 0;
-        private @Nullable ItemStack blockingItem = null;
+        private int ticksSinceLastBlock = 0;
+        private @Nullable ItemStack lastBlockItem = null;
+        protected float blockingStrengthDrainPerTick = 0f;
+        protected float blockingStrength = 1f;
 
         public void tick(final CCPlayer_ ccplayer) {
-            final ItemStack heldItem = ccplayer.player.getMainHandItem();
             if (ccplayer.player.isBlocking()) {
-                this.blockingTicks++;
-                this.blockingItem = heldItem;
+                this.lastBlockItem = ccplayer.player.getUseItem();
+                this.blockingTicks = ccplayer.player.getTicksUsingItem();
+                this.ticksSinceLastBlock = 0;
             } else {
-                final @Nullable ItemStack oBlockingItem = this.blockingItem;
-                if (oBlockingItem != null && this.isWeak()) {
-                    final double timer = CCConfig.BLOCK_REGEN_TIMER.get();
-                    final int cooldownTicks = Math.max(1, Mth.ceil(timer * SharedConstants.TICKS_PER_SECOND));
-                    ccplayer.player.getCooldowns().addCooldown(oBlockingItem.getItem(), cooldownTicks);
-                }
+                this.lastBlockItem = null;
                 this.blockingTicks = 0;
-                this.blockingItem = null;
+                this.ticksSinceLastBlock++;
             }
+            if (this.ticksSinceLastBlock > REGEN_DELAY_TICKS) {
+                this.blockingStrength += REGEN_PER_SECOND / SharedConstants.TICKS_PER_SECOND;
+            }
+            this.blockingStrength = Mth.clamp(this.blockingStrength - this.blockingStrengthDrainPerTick, 0f, 1f);
+        }
+
+        /**
+         * @return The item the player last used to block, or null if the player isn't
+         *         blocking.
+         */
+        public @Nullable ItemStack getLastBlockingItem() {
+            return this.lastBlockItem;
         }
 
         /**
@@ -256,25 +346,25 @@ public final class CCPlayer_ {
         }
 
         /**
-         * @return Whether the player's block is "weak" (should break when hit).
+         * @return Whether the player's block is "weak" (should break when hit and
+         *         allows 50% damage through).
          */
         public boolean isWeak() {
-            return this.elapsed() >= this.maxTicks();
+            return this.getBlockingStrength() == 0f;
         }
 
         /**
-         * @return The maximum number of ticks the player can block for until their
-         *         block becomes "weak".
+         * @return The strength of the player's block, in the bounds [0, 1].
          */
-        public int maxTicks() {
-            final @Nullable ItemStack blockingItem = this.blockingItem;
-            final @Nullable WeaponType heldWeaponType = blockingItem != null
-                    ? WeaponTypes.get(blockingItem.getItem())
-                    : null;
-            final double timer = heldWeaponType == WeaponType.BLADE
-                    ? CCConfig.BLADE_BLOCK_TIMER.get()
-                    : CCConfig.SHIELD_BLOCK_TIMER.get();
-            return Mth.ceil(timer * SharedConstants.TICKS_PER_SECOND);
+        public float getBlockingStrength() {
+            return this.blockingStrength;
+        }
+
+        /**
+         * @return The amount of blocking strength lost each tick.
+         */
+        public float getBlockingStrengthDrainPerTick() {
+            return this.blockingStrengthDrainPerTick;
         }
     }
 }

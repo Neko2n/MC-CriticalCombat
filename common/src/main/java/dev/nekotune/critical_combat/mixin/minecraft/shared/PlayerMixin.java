@@ -5,22 +5,28 @@ import javax.annotation.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.nekotune.critical_combat.CCConfig;
-import dev.nekotune.critical_combat.mixin.MixinExtension;
+import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.shared.CCPlayer_;
 import dev.nekotune.critical_combat.shared.WeaponTypes;
 import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
+import net.minecraft.SharedConstants;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 @Mixin(value = Player.class)
-public abstract class PlayerMixin implements MixinExtension<CCPlayer_> {
+public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
 
     @Unique
     private final CCPlayer_ critical_combat$playerExtension = new CCPlayer_((Player) (Object) this);
@@ -30,8 +36,13 @@ public abstract class PlayerMixin implements MixinExtension<CCPlayer_> {
         return this.critical_combat$playerExtension;
     }
 
+    @Inject(method = "defineSynchedData", at = @At("TAIL"))
+    private void critical_combat$hookDefineSynchedData(final SynchedEntityData.Builder builder, final CallbackInfo ci) {
+        this.critical_combat$playerExtension.defineSynchedData(builder);
+    }
+
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
-    private void critical_combat$tickPlayerExtension(final CallbackInfo ci) {
+    private void critical_combat$hookTick(final CallbackInfo ci) {
         this.critical_combat$playerExtension.tick(ci);
     }
 
@@ -62,5 +73,22 @@ public abstract class PlayerMixin implements MixinExtension<CCPlayer_> {
         if (weaponType == null)
             return false; // Non-weapons can no longer crit
         return weaponType.shouldCrit(player, target);
+    }
+
+    @ModifyConstant(method = "disableShield", constant = @Constant(intValue = 100))
+    private int critical_combat$changeShieldDisableCooldown(final int original) {
+        return Mth.ceil(CCConfig.BLOCK_COOLDOWN_BROKEN.get() * SharedConstants.TICKS_PER_SECOND);
+    }
+
+    @Inject(method = "hurtCurrentlyUsedShield", at = @At(value = "HEAD"), cancellable = true)
+    private void critical_combat$hookHurtCurrentlyUsedShield(final float damageAmount,
+            final CallbackInfo ci) {
+        this.critical_combat$playerExtension.hurtCurrentlyUsedShield(damageAmount, ci);
+    }
+
+    @Inject(method = "blockUsingShield", at = @At(value = "HEAD"), cancellable = true)
+    private void critical_combat$hookBlockUsingShield(final LivingEntity attacker,
+            final CallbackInfo ci) {
+        this.critical_combat$playerExtension.blockUsingShield(attacker, ci);
     }
 }

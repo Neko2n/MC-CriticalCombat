@@ -9,7 +9,8 @@
     "shared.LivingEntityMixin",
     "shared.MeleeAttackGoalMixin",
     "shared.ItemStackMixin",
-    "shared.DiggerItemMixin"
+    "shared.DiggerItemMixin",
+    "shared.ItemMixin"
   ],
   "client": [
     "client.MinecraftMixin",
