@@ -3,7 +3,9 @@
   "minVersion": "0.8",
   "package": "dev.nekotune.critical_combat.mixin.neoforge",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "ItemStackMixin"
+  ],
   "client": [],
   "server": [],
   "injectors": {

@@ -1,6 +1,6 @@
 package dev.nekotune.critical_combat.mixin;
 
 @FunctionalInterface
-public interface MixinExtension<T> {
+public interface ClassExtensionMixin<T> {
     public T critical_combat$getExtension();
 }

@@ -1,6 +1,6 @@
 package dev.nekotune.critical_combat.client.gui;
 
-import dev.nekotune.critical_combat.mixin.MixinExtension;
+import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.client.GuiMixin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -20,7 +20,7 @@ public final class CCGui_ {
      */
     @SuppressWarnings("unchecked")
     public static CCGui_ get(final Gui gui) {
-        return ((MixinExtension<CCGui_>) gui).critical_combat$getExtension();
+        return ((ClassExtensionMixin<CCGui_>) gui).critical_combat$getExtension();
     }
 
     public final Minecraft minecraft;

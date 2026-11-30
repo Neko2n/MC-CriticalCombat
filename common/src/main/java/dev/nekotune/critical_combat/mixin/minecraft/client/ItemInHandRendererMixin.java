@@ -11,20 +11,19 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import dev.nekotune.critical_combat.client.model.CCItemInHandRenderer_;
-import dev.nekotune.critical_combat.mixin.MixinExtension;
-import dev.nekotune.critical_combat.shared.CCPlayer_;
+import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
 @Mixin(value = ItemInHandRenderer.class)
-public class ItemInHandRendererMixin implements MixinExtension<CCItemInHandRenderer_> {
+public class ItemInHandRendererMixin implements ClassExtensionMixin<CCItemInHandRenderer_> {
 
     @Unique
     private CCItemInHandRenderer_ critical_combat$itemInHandRendererExtension;
@@ -43,24 +42,22 @@ public class ItemInHandRendererMixin implements MixinExtension<CCItemInHandRende
                 itemInHandRenderer, minecraft, entityRenderDispatcher, itemRenderer);
     }
 
-    @Inject(method = "applyItemArmAttackTransform", at = @At("HEAD"), cancellable = true)
-    private void critical_combat$hookApplyItemArmAttackTransform(final PoseStack poseStack,
-            final HumanoidArm arm, final float swingProgress, final CallbackInfo ci) {
-        final float partialTicks = Minecraft.getInstance().getTimer()
-                .getGameTimeDeltaPartialTick(true);
+    @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
+    private void critical_combat$hookRenderArmWithItem(
+            final AbstractClientPlayer player,
+            final float partialTicks,
+            final float pitch,
+            final InteractionHand hand,
+            final float swingProgress,
+            final ItemStack stack,
+            final float equippedProgress,
+            final PoseStack poseStack,
+            final MultiBufferSource buffer,
+            final int combinedLight,
+            final CallbackInfo ci) {
         this.critical_combat$itemInHandRendererExtension
-                .applyItemArmAttackTransform(poseStack, arm, swingProgress, partialTicks, ci);
-    }
-
-    /**
-     * Backported fix from 1.21.11 where the swap animation only plays when you
-     * actually swap items.
-     */
-    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getAttackStrengthScale(F)F"))
-    private float critical_combat$useItemSwapScale(final LocalPlayer player, final float partialTick,
-            final Operation<Float> original) {
-        final CCPlayer_ ccplayer = CCPlayer_.get(player);
-        return Mth.clamp((ccplayer.swapTicks + partialTick) / player.getCurrentItemAttackStrengthDelay(), 0f, 1f);
+                .renderArmWithItem(player, partialTicks, pitch, hand, swingProgress,
+                        stack, equippedProgress, poseStack, buffer, combinedLight, ci);
     }
 
     /**

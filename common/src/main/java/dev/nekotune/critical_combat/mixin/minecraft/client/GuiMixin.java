@@ -7,14 +7,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import dev.nekotune.critical_combat.client.gui.CCGui_;
-import dev.nekotune.critical_combat.mixin.MixinExtension;
+import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 
 @Mixin(value = Gui.class)
-public abstract class GuiMixin implements MixinExtension<CCGui_> {
+public abstract class GuiMixin implements ClassExtensionMixin<CCGui_> {
 
     @Unique
     private CCGui_ critical_combat$guiExtension;

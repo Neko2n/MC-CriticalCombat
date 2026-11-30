@@ -1,7 +1,5 @@
 package dev.nekotune.critical_combat.client.model.effects;
 
-import java.util.Objects;
-
 import javax.annotation.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -11,8 +9,6 @@ import dev.nekotune.critical_combat.shared.WeaponTypes;
 import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
 import dev.nekotune.critical_combat.shared.registry.tags.CCItemTags;
 import dev.nekotune.critical_combat.util.Ease;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.level.ItemLike;
@@ -43,15 +39,7 @@ public interface FirstPersonSwingAnimations {
     /** Derived from vanilla's default swinging animation */
     public static FirstPersonSwingAnimation WHACK = (final PoseStack pose, final HumanoidArm arm,
             final float swingProgress, final float partialTicks) -> {
-        final float windup = (float) Ease.inOutSine(keyframe(swingProgress, 0f, 0.05f));
-        final float recover = (float) Ease.inOutSine(keyframe(swingProgress, 0.05f, 1.0f));
         final int side = arm == HumanoidArm.RIGHT ? 1 : -1;
-        
-        // Attack cooldown feedback
-        final LocalPlayer localPlayer = Objects.requireNonNull(Minecraft.getInstance().player);
-        final float f = localPlayer.getAttackStrengthScale(partialTicks);
-        final float handHeight = -0.4f + Math.min(f * f * f, 0.4f);
-        pose.translate(0f, handHeight - handHeight * (windup - recover), 0f);
         
         // Whacking animation
         final float x = -0.4f * Mth.sin(Mth.sqrt(swingProgress) * (float) Math.PI);
@@ -75,12 +63,6 @@ public interface FirstPersonSwingAnimations {
         final float recover = (float) Ease.inOutExpo(keyframe(swingProgress, 0.4f, 1.0f));
         final int side = arm == HumanoidArm.RIGHT ? 1 : -1;
         
-        // Attack cooldown feedback
-        final LocalPlayer localPlayer = Objects.requireNonNull(Minecraft.getInstance().player);
-        final float f = localPlayer.getAttackStrengthScale(partialTicks);
-        final float handHeight = -0.4f + Math.min(f * f * f, 0.4f);
-        pose.translate(0f, handHeight - handHeight * (windup - recover), 0f);
-
         // Slashing animation
         // pose.translate(sqr * -0.5f, 0f, 0f);
         pose.translate(0f, 0.3f * (windup - thrust), 0.1f * (windup - swing));
@@ -103,12 +85,6 @@ public interface FirstPersonSwingAnimations {
         final float thrust = (float) Ease.outBack(keyframe(swingProgress, 0.05f, 0.2f));
         final float recover = (float) Ease.inOutExpo(keyframe(swingProgress, 0.4f, 1.0f));
         final int side = arm == HumanoidArm.RIGHT ? 1 : -1;
-        
-        // Attack cooldown feedback
-        final LocalPlayer localPlayer = Objects.requireNonNull(Minecraft.getInstance().player);
-        final float f = localPlayer.getAttackStrengthScale(partialTicks);
-        final float handHeight = -0.4f + Math.min(f * f * f, 0.4f);
-        pose.translate(0f, handHeight - handHeight * (windup - recover), 0f);
         
         // Stabbing animation
         pose.translate(side * 0.1f * (windup - thrust), -0.075f * (windup - recover), 0.65f * (windup - thrust));
