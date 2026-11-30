@@ -15,9 +15,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.shared.CCPlayer_;
+import dev.nekotune.critical_combat.shared.CCPlayer_.SynchedData;
 import dev.nekotune.critical_combat.shared.WeaponTypes;
 import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
 import net.minecraft.SharedConstants;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -27,9 +29,14 @@ import net.minecraft.world.entity.player.Player;
 
 @Mixin(value = Player.class)
 public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
+    
+    @Unique 
+    private static final SynchedData critical_combat$synchedData = new SynchedData(
+            SynchedEntityData.defineId(Player.class, EntityDataSerializers.FLOAT));
 
     @Unique
-    private final CCPlayer_ critical_combat$playerExtension = new CCPlayer_((Player) (Object) this);
+    private final CCPlayer_ critical_combat$playerExtension = new CCPlayer_((Player) (Object) this,
+            critical_combat$synchedData);
 
     @Override
     public CCPlayer_ critical_combat$getExtension() {
@@ -38,7 +45,7 @@ public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
 
     @Inject(method = "defineSynchedData", at = @At("TAIL"))
     private void critical_combat$hookDefineSynchedData(final SynchedEntityData.Builder builder, final CallbackInfo ci) {
-        this.critical_combat$playerExtension.defineSynchedData(builder);
+        CCPlayer_.defineSynchedData(builder, critical_combat$synchedData);
     }
 
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)

@@ -16,7 +16,6 @@ import dev.nekotune.critical_combat.util.SoundOptions;
 import dev.nekotune.critical_combat.util.TickDataTracker;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
@@ -39,8 +38,12 @@ import net.minecraft.world.phys.Vec2;
 @ParametersAreNonnullByDefault
 public final class CCPlayer_ {
 
-    public static final EntityDataAccessor<Float> DATA_HEAT = SynchedEntityData
-            .defineId(Player.class, EntityDataSerializers.FLOAT);
+    /**
+     * @see PlayerMixin#critical_combat$hookDefineSynchedData
+     */
+    public static void defineSynchedData(final SynchedEntityData.Builder builder, final SynchedData synchedData) {
+        builder.define(synchedData.attackHeat(), 0f);
+    }
 
     /**
      * Returns the extension associated with the given player.
@@ -57,11 +60,13 @@ public final class CCPlayer_ {
     public final CameraTracker cameraTracker;
     public final SlashTracker slashTracker = new SlashTracker();
     public final BlockingTracker blockingTracker = new BlockingTracker();
+    private final SynchedData synchedData;
     private int combatWearCooldownTicks = 0;
     private int swingFXCooldownTicks = 0;
 
-    public CCPlayer_(final Player player) {
+    public CCPlayer_(final Player player, final SynchedData synchedData) {
         this.player = player;
+        this.synchedData = synchedData;
         this.cameraTracker = new CameraTracker(player);
     }
 
@@ -69,19 +74,12 @@ public final class CCPlayer_ {
      * @return The player's current "heat" (% damage with LIGHT-type weapons)
      */
     public float getAttackHeat() {
-        return this.player.getEntityData().get(DATA_HEAT);
+        return this.player.getEntityData().get(this.synchedData.attackHeat());
     }
 
     private void setAttackHeat(final float heat) {
         if (!this.player.level().isClientSide)
-            this.player.getEntityData().set(DATA_HEAT, heat);
-    }
-
-    /**
-     * @see PlayerMixin#critical_combat$hookDefineSynchedData
-     */
-    public void defineSynchedData(final SynchedEntityData.Builder builder) {
-        builder.define(CCPlayer_.DATA_HEAT, 0f);
+            this.player.getEntityData().set(this.synchedData.attackHeat(), heat);
     }
 
     /**
@@ -237,7 +235,8 @@ public final class CCPlayer_ {
         }
 
         // Apply the damage to your block strength
-        final float bs = this.blockingTracker.blockingStrength - (damageAmount / 10f);
+        final float damageMod = weaponType == WeaponType.BLADE ? 0.1f : 0.05f;
+        final float bs = this.blockingTracker.blockingStrength - (damageAmount * damageMod);
         this.blockingTracker.blockingStrength = Mth.clamp(bs, 0f, 1f);
     }
 
@@ -301,6 +300,7 @@ public final class CCPlayer_ {
         }
     }
 
+    // TODO replicate block strength from the server to the client
     /**
      * Tracks information about the player's block (shielded state)
      */
@@ -367,4 +367,6 @@ public final class CCPlayer_ {
             return this.blockingStrengthDrainPerTick;
         }
     }
+
+	public static record SynchedData(EntityDataAccessor<Float> attackHeat) {}
 }
