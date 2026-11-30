@@ -102,11 +102,11 @@ public final class CCPlayer_ {
             final @Nullable WeaponType heldWeaponType = blockingItem != null
                     ? WeaponTypes.get(blockingItem.getItem())
                     : null;
-            final float blockingStrengthDrainPerSecond = heldWeaponType == WeaponType.BLADE
-                    ? 1f * CCConfig.BLADE_BLOCK_TIMER.get().floatValue()
-                    : 1f * CCConfig.SHIELD_BLOCK_TIMER.get().floatValue();
-            this.blockingTracker.blockingStrengthDrainPerTick = blockingStrengthDrainPerSecond
-                    / SharedConstants.TICKS_PER_SECOND;
+            final float blockingTimerSeconds = heldWeaponType == WeaponType.BLADE
+                    ? CCConfig.BLADE_BLOCK_TIMER.get().floatValue()
+                    : CCConfig.SHIELD_BLOCK_TIMER.get().floatValue();
+            this.blockingTracker.blockingStrengthDrainPerTick = 1f
+                    / (blockingTimerSeconds * SharedConstants.TICKS_PER_SECOND);
         } else {
             this.blockingTracker.blockingStrengthDrainPerTick = 0f;
         }
@@ -368,5 +368,6 @@ public final class CCPlayer_ {
         }
     }
 
-	public static record SynchedData(EntityDataAccessor<Float> attackHeat) {}
+    public static record SynchedData(EntityDataAccessor<Float> attackHeat) {
+    }
 }
