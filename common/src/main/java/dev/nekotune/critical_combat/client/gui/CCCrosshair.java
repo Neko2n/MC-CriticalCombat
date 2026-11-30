@@ -194,7 +194,7 @@ public class CCCrosshair {
         // Apply a color filter to the indicator as the player's heat increases
         if (isRendered && holdingLightWeapon) {
             RenderSystem.defaultBlendFunc();
-            guiGraphics.setColor(1f, 0.2f, 0.2f, ext.getHeat() * 0.5f);
+            guiGraphics.setColor(1f, 0.2f, 0.2f, ccplayer.getAttackHeat() * 0.5f);
             blitAttackIndicator.accept(false);
         }
 
