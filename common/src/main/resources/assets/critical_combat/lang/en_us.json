@@ -52,9 +52,6 @@
     "config.critical_combat.blade_block_enabled": "Blade Blocking Enabled",
     "config.critical_combat.blade_block_enabled.tooltip": "Whether BLADE-type weapons (swords, etc.) can block attacks by holding right-click.",
 
-    "config.critical_combat.blade_weak_block": "Weak Blade Blocking",
-    "config.critical_combat.blade_weak_block.tooltip": "Whether blocking with BLADE-type weapons should be breakable by any hit. Setting this to false makes breaking block require an axe or a heavy weapon.",
-
     "config.critical_combat.blades_block_explosions": "Blades Block Explosions",
     "config.critical_combat.blades_block_explosions.tooltip": "Whether blocking with BLADE-type weapons (swords, etc.) blocks explosions.",
 

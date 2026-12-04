@@ -59,9 +59,6 @@ public class CCConfig {
         /** Whether you should be able to block with swords */
         public static final ModConfigSpec.BooleanValue BLADE_BLOCK_ENABLED;
 
-        /** Whether sword blocking should have a cooldown after any hit, or only axes */
-        public static final ModConfigSpec.BooleanValue BLADE_WEAK_BLOCK;
-
         /** Whether you should be able to block explosions with swords */
         public static final ModConfigSpec.BooleanValue BLADES_BLOCK_EXPLOSIONS;
 
@@ -134,10 +131,6 @@ public class CCConfig {
                 BLADE_BLOCK_ENABLED = builder
                                 .translation("config.critical_combat.blade_block_enabled")
                                 .define("blade_block_enabled", true);
-
-                BLADE_WEAK_BLOCK = builder
-                                .translation("config.critical_combat.blade_weak_block")
-                                .define("blade_weak_block", true);
 
                 BLADES_BLOCK_EXPLOSIONS = builder
                                 .translation("config.critical_combat.blades_block_explosions")

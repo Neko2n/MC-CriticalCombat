@@ -124,11 +124,6 @@ public final class CCLivingEntity_ {
                     this.entity.playSound(CCSoundEvents.BLADE_BLOCK.get(), 0.5f,
                             0.8f + this.entity.level().getRandom().nextFloat() * 0.4f);
 
-                    // Blades can only block one attack
-                    if (this.entity.isUsingItem() && CCConfig.BLADE_WEAK_BLOCK.get()) {
-                        this.entity.stopUsingItem();
-                    }
-
                     ci.cancel();
                 }
                 break;

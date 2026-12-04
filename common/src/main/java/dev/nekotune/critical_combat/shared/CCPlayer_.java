@@ -43,6 +43,7 @@ public final class CCPlayer_ {
      */
     public static void defineSynchedData(final SynchedEntityData.Builder builder, final SynchedData synchedData) {
         builder.define(synchedData.attackHeat(), 0f);
+        builder.define(synchedData.blockingStrength(), 1f);
     }
 
     /**
@@ -105,8 +106,9 @@ public final class CCPlayer_ {
             final float blockingTimerSeconds = heldWeaponType == WeaponType.BLADE
                     ? CCConfig.BLADE_BLOCK_TIMER.get().floatValue()
                     : CCConfig.SHIELD_BLOCK_TIMER.get().floatValue();
-            this.blockingTracker.blockingStrengthDrainPerTick = 1f
-                    / (blockingTimerSeconds * SharedConstants.TICKS_PER_SECOND);
+            this.blockingTracker.blockingStrengthDrainPerTick = blockingTimerSeconds == 0f
+                    ? 0f
+                    : 1f / (blockingTimerSeconds * SharedConstants.TICKS_PER_SECOND);
         } else {
             this.blockingTracker.blockingStrengthDrainPerTick = 0f;
         }
@@ -236,8 +238,10 @@ public final class CCPlayer_ {
 
         // Apply the damage to your block strength
         final float damageMod = weaponType == WeaponType.BLADE ? 0.1f : 0.05f;
-        final float bs = this.blockingTracker.blockingStrength - (damageAmount * damageMod);
-        this.blockingTracker.blockingStrength = Mth.clamp(bs, 0f, 1f);
+        final float bs = this.blockingTracker.getBlockingStrength() - (damageAmount * damageMod);
+        if (!this.player.level().isClientSide)
+            this.player.getEntityData().set(this.synchedData.blockingStrength(),
+                    Mth.clamp(bs, 0f, 1f));
     }
 
     /**
@@ -305,28 +309,37 @@ public final class CCPlayer_ {
      * Tracks information about the player's block (shielded state)
      */
     public static final class BlockingTracker {
-        private static final float REGEN_PER_SECOND = 1f;
-        private static final int REGEN_DELAY_TICKS = 5;
+        private static final float REGEN_PER_SECOND = 2f;
+        private static final int REGEN_DELAY_TICKS = 20;
         private int blockingTicks = 0;
-        private int ticksSinceLastBlock = 0;
+        private int regenDelayTicks = 0;
         private @Nullable ItemStack lastBlockItem = null;
+        private float blockingStrength = 1f;
         protected float blockingStrengthDrainPerTick = 0f;
-        protected float blockingStrength = 1f;
 
         public void tick(final CCPlayer_ ccplayer) {
             if (ccplayer.player.isBlocking()) {
                 this.lastBlockItem = ccplayer.player.getUseItem();
                 this.blockingTicks = ccplayer.player.getTicksUsingItem();
-                this.ticksSinceLastBlock = 0;
             } else {
                 this.lastBlockItem = null;
                 this.blockingTicks = 0;
-                this.ticksSinceLastBlock++;
             }
-            if (this.ticksSinceLastBlock > REGEN_DELAY_TICKS) {
-                this.blockingStrength += REGEN_PER_SECOND / SharedConstants.TICKS_PER_SECOND;
+
+            float blockingStrength = ccplayer.player.getEntityData().get(ccplayer.synchedData.blockingStrength());
+            final float delta = blockingStrength - this.blockingStrength;
+            
+            this.regenDelayTicks++;
+            if (delta < 0 || this.blockingStrengthDrainPerTick != 0) {
+                this.regenDelayTicks = 0;
+            } else if (this.regenDelayTicks > REGEN_DELAY_TICKS) {
+                blockingStrength += REGEN_PER_SECOND / SharedConstants.TICKS_PER_SECOND;
             }
-            this.blockingStrength = Mth.clamp(this.blockingStrength - this.blockingStrengthDrainPerTick, 0f, 1f);
+            
+            blockingStrength = Mth.clamp(blockingStrength - this.blockingStrengthDrainPerTick, 0f, 1f);
+            this.blockingStrength = blockingStrength;
+            if (!ccplayer.player.level().isClientSide)
+                ccplayer.player.getEntityData().set(ccplayer.synchedData.blockingStrength(), blockingStrength);
         }
 
         /**
@@ -368,6 +381,7 @@ public final class CCPlayer_ {
         }
     }
 
-    public static record SynchedData(EntityDataAccessor<Float> attackHeat) {
+    public static record SynchedData(EntityDataAccessor<Float> attackHeat,
+            EntityDataAccessor<Float> blockingStrength) {
     }
 }

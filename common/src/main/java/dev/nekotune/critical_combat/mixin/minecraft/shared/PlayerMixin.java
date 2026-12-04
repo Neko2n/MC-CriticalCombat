@@ -32,6 +32,7 @@ public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
     
     @Unique 
     private static final SynchedData critical_combat$synchedData = new SynchedData(
+            SynchedEntityData.defineId(Player.class, EntityDataSerializers.FLOAT),
             SynchedEntityData.defineId(Player.class, EntityDataSerializers.FLOAT));
 
     @Unique
