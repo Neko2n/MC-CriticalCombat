@@ -12,7 +12,7 @@ import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.client.MinecraftMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.shared.PlayerMixin;
 import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
-import dev.nekotune.critical_combat.util.SoundOptions;
+import dev.nekotune.critical_combat.util.Effect;
 import dev.nekotune.critical_combat.util.TickDataTracker;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -29,6 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Extended logic appended to Player entities.
@@ -139,12 +140,19 @@ public final class CCPlayer_ {
                         this.setAttackHeat(Math.clamp(this.getAttackHeat() + heatGain, 0f, 1f));
                     }
 
-                    // Play weapon-specific hit sounds
-                    final @Nullable SoundOptions hitSound = heldWeaponType.swingEffects.hitSound();
-                    if (hitSound != null) {
-                        hitSound.playSound(this.player.level(), player,
-                                target.getX(), target.getY(), target.getZ(),
-                                player.getSoundSource());
+                    // Play weapon-specific hit effects
+                    final @Nullable Effect<?> hitEffect = heldWeaponType.effects.hit();
+                    if (hitEffect != null) {
+                        final @Nullable Effect.Sound hitSound = hitEffect.getSound();
+                        if (hitSound != null) {
+                            hitSound.play(this.player.level(), player,
+                                    new Vec3(target.getX(), target.getY(), target.getZ()),
+                                    player.getSoundSource());
+                        }
+                        final @Nullable Effect.Particle<?> hitParticle = hitEffect.getParticle();
+                        if (hitParticle != null) {
+                            // hitParticle.play(this.player.level(), null, null, null);
+                        }
                     }
                 }
             }
@@ -176,7 +184,10 @@ public final class CCPlayer_ {
             if (this.swingFXCooldownTicks == 0) {
                 final Level level = this.player.level();
                 this.slashTracker.update(level.getGameTime());
-                SwingEffects.play(this.player, heldWeaponType);
+                final @Nullable SwingEffect swingEffect = heldWeaponType.effects.swing();
+                if (swingEffect != null) {
+                    swingEffect.play(this.player);
+                }
                 final boolean isLocalClient = this.player.isLocalPlayer() && level.isClientSide();
                 this.swingFXCooldownTicks = isLocalClient ? 1 : 4;
             }
@@ -304,7 +315,6 @@ public final class CCPlayer_ {
         }
     }
 
-    // TODO replicate block strength from the server to the client
     /**
      * Tracks information about the player's block (shielded state)
      */
@@ -328,14 +338,14 @@ public final class CCPlayer_ {
 
             float blockingStrength = ccplayer.player.getEntityData().get(ccplayer.synchedData.blockingStrength());
             final float delta = blockingStrength - this.blockingStrength;
-            
+
             this.regenDelayTicks++;
             if (delta < 0 || this.blockingStrengthDrainPerTick != 0) {
                 this.regenDelayTicks = 0;
             } else if (this.regenDelayTicks > REGEN_DELAY_TICKS) {
                 blockingStrength += REGEN_PER_SECOND / SharedConstants.TICKS_PER_SECOND;
             }
-            
+
             blockingStrength = Mth.clamp(blockingStrength - this.blockingStrengthDrainPerTick, 0f, 1f);
             this.blockingStrength = blockingStrength;
             if (!ccplayer.player.level().isClientSide)

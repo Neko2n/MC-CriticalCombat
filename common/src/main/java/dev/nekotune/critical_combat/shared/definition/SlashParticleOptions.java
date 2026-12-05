@@ -1,5 +1,7 @@
 package dev.nekotune.critical_combat.shared.definition;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -11,12 +13,15 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * @see SlashParticle
  */
+@ParametersAreNonnullByDefault
 public record SlashParticleOptions(ParticleType<SlashParticleOptions> type,
-        int followEntityId, boolean flipped, float yaw, float pitch, float roll, float scale) implements ParticleOptions {
+        int followEntityId, boolean flipped, float yaw, float pitch, float roll, float scale, Vec3 offset)
+        implements ParticleOptions {
 
     public static final int NO_ENTITY = -1;
 
@@ -27,22 +32,39 @@ public record SlashParticleOptions(ParticleType<SlashParticleOptions> type,
                 Codec.FLOAT.fieldOf("yaw").forGetter(SlashParticleOptions::yaw),
                 Codec.FLOAT.fieldOf("pitch").forGetter(SlashParticleOptions::pitch),
                 Codec.FLOAT.fieldOf("roll").forGetter(SlashParticleOptions::roll),
-                Codec.FLOAT.fieldOf("scale").forGetter(SlashParticleOptions::scale)).apply(instance,
-                        (followEntityId, flipped, yaw, pitch, roll, scale) -> new SlashParticleOptions(type, followEntityId,
-                                flipped, yaw, pitch, roll, scale)));
+                Codec.FLOAT.fieldOf("scale").forGetter(SlashParticleOptions::scale),
+                Vec3.CODEC.optionalFieldOf("offset", Vec3.ZERO).forGetter(SlashParticleOptions::offset))
+                .apply(instance, (followEntityId, flipped, yaw, pitch, roll, scale, offset) -> new SlashParticleOptions(
+                        type, followEntityId, flipped, yaw, pitch, roll, scale, offset)));
     }
 
     public static StreamCodec<ByteBuf, SlashParticleOptions> streamCodec(
             final ParticleType<SlashParticleOptions> type) {
-        return StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, SlashParticleOptions::followEntityId,
-                ByteBufCodecs.BOOL, SlashParticleOptions::flipped,
-                ByteBufCodecs.FLOAT, SlashParticleOptions::yaw,
-                ByteBufCodecs.FLOAT, SlashParticleOptions::pitch,
-                ByteBufCodecs.FLOAT, SlashParticleOptions::roll,
-                ByteBufCodecs.FLOAT, SlashParticleOptions::scale,
-                (followEntityId, flipped, yaw, pitch, roll, scale) -> new SlashParticleOptions(type, followEntityId, flipped,
-                        yaw, pitch, roll, scale));
+        return new StreamCodec<>() {
+            
+            @Override
+            public SlashParticleOptions decode(final ByteBuf buf) {
+                return new SlashParticleOptions(type,
+                        ByteBufCodecs.VAR_INT.decode(buf),
+                        ByteBufCodecs.BOOL.decode(buf),
+                        ByteBufCodecs.FLOAT.decode(buf),
+                        ByteBufCodecs.FLOAT.decode(buf),
+                        ByteBufCodecs.FLOAT.decode(buf),
+                        ByteBufCodecs.FLOAT.decode(buf),
+                        new Vec3(ByteBufCodecs.VECTOR3F.decode(buf)));
+            }
+
+            @Override
+            public void encode(final ByteBuf buf, final SlashParticleOptions options) {
+                ByteBufCodecs.VAR_INT.encode(buf, options.followEntityId());
+                ByteBufCodecs.BOOL.encode(buf, options.flipped());
+                ByteBufCodecs.FLOAT.encode(buf, options.yaw());
+                ByteBufCodecs.FLOAT.encode(buf, options.pitch());
+                ByteBufCodecs.FLOAT.encode(buf, options.roll());
+                ByteBufCodecs.FLOAT.encode(buf, options.scale());
+                ByteBufCodecs.VECTOR3F.encode(buf, options.offset().toVector3f());
+            }
+        };
     }
 
     @Override

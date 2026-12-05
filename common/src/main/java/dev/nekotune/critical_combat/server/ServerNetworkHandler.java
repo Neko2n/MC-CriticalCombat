@@ -6,9 +6,9 @@ import javax.annotation.Nullable;
 
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.shared.CCPlayer_;
-import dev.nekotune.critical_combat.shared.SwingEffects;
+import dev.nekotune.critical_combat.shared.SwingEffect;
 import dev.nekotune.critical_combat.shared.WeaponTypes;
-import dev.nekotune.critical_combat.shared.SwingEffects.SwingFXPayload;
+import dev.nekotune.critical_combat.shared.SwingEffect.SwingFXPayload;
 import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -27,7 +27,10 @@ public final class ServerNetworkHandler {
             final ItemStack weaponItem = CCPlayer_.get(sender).player.getWeaponItem();
             final @Nullable WeaponType heldWeaponType = WeaponTypes.get(weaponItem.getItem());
             if (heldWeaponType != null) {
-                SwingEffects.play(sender, heldWeaponType);
+                final SwingEffect swingEffect = heldWeaponType.effects.swing();
+                if (swingEffect != null) {
+                    swingEffect.play(sender);
+                }
             }
         });
     }

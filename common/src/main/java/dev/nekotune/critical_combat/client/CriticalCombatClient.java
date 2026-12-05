@@ -3,7 +3,6 @@ package dev.nekotune.critical_combat.client;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
-import dev.nekotune.critical_combat.client.definition.LightSlashParticle;
 import dev.nekotune.critical_combat.client.definition.SlashParticle;
 import dev.nekotune.critical_combat.platform.client.ClientPlatform;
 import dev.nekotune.critical_combat.platform.client.ClientPlatformEvents.RegisterParticleProvidersEvent$Payload;
@@ -31,7 +30,7 @@ public final class CriticalCombatClient {
 
     private static void registerParticleProviders(final RegisterParticleProvidersEvent$Payload payload) {
         payload.register(CCParticleTypes.LIGHT_SWING.get(),
-                sprites -> new LightSlashParticle.Provider(sprites, 0.4f, 4));
+                sprites -> new SlashParticle.Provider(sprites, 0.4f, 4));
         payload.register(CCParticleTypes.BLADE_SWING.get(),
                 sprites -> new SlashParticle.Provider(sprites, 0.4f, 4));
         payload.register(CCParticleTypes.POLEARM_SWING.get(),

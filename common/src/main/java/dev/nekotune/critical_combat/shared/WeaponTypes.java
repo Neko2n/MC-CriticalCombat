@@ -3,8 +3,6 @@ package dev.nekotune.critical_combat.shared;
 import java.util.IdentityHashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.Supplier;
-
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -16,12 +14,9 @@ import dev.nekotune.critical_combat.client.ClientNetworkHandler;
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.server.CriticalCombatServer;
 import dev.nekotune.critical_combat.shared.CCPlayer_.CameraTracker;
-import dev.nekotune.critical_combat.shared.definition.SlashParticleOptions;
-import dev.nekotune.critical_combat.shared.registry.CCParticleTypes;
 import dev.nekotune.critical_combat.shared.registry.CCSoundEvents;
-import dev.nekotune.critical_combat.util.SoundOptions;
+import dev.nekotune.critical_combat.util.Effect;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -92,7 +87,8 @@ public final class WeaponTypes {
      * @param mappings Map of item registry IDs to their assigned WeaponTypes
      * @see ClientNetworkHandler
      */
-    public static record MappingsBroadcastPayload(IdentityHashMap<Item, WeaponType> mappings) implements CustomPacketPayload {
+    public static record MappingsBroadcastPayload(IdentityHashMap<Item, WeaponType> mappings)
+            implements CustomPacketPayload {
 
         public static final Type<MappingsBroadcastPayload> TYPE = new Type<>(
                 ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID, "weapon_types"));
@@ -117,10 +113,7 @@ public final class WeaponTypes {
          * Weapons that behave as default vanilla weapons.
          * Crits when falling.
          */
-        DEFAULT(new SwingEffects( // TODO default swing FX (downward slash, light swoosh, light crack on hit)
-                null,
-                new SoundOptions(CCSoundEvents.DEFAULT_ATTACK, 0.25f, 0.8f, 0.1f),
-                null)) {
+        DEFAULT(new WeaponEffects(SwingEffect.DEFAULT, null)) {
 
             @Override
             public boolean shouldCrit(final Player player, final Entity target) {
@@ -145,10 +138,7 @@ public final class WeaponTypes {
          * with a raycast.
          * Typically for hammer-like weapons.
          */
-        HEAVY(new SwingEffects( // TODO heavy swing FX
-                null,
-                null,
-                null)) {
+        HEAVY(new WeaponEffects(null, null)) {
 
             @Override
             public boolean shouldCrit(final Player player, final Entity target) {
@@ -161,10 +151,7 @@ public final class WeaponTypes {
          * Crits when up-close.
          * Typically for knives.
          */
-        LIGHT(new SwingEffects(
-                CCParticleTypes.LIGHT_SWING,
-                new SoundOptions(CCSoundEvents.LIGHT_ATTACK, 0.25f, 1.4f, 0.1f),
-                null)) { // TODO cut sound for light weapons
+        LIGHT(new WeaponEffects(SwingEffect.LIGHT, null)) { // TODO cut sound for light weapons
 
             @Override
             public boolean shouldCrit(final Player player, final Entity target) {
@@ -187,10 +174,7 @@ public final class WeaponTypes {
          * Crits when the player's camera is moving fast.
          * Typically for swords.
          */
-        BLADE(new SwingEffects(
-                CCParticleTypes.BLADE_SWING,
-                new SoundOptions(CCSoundEvents.BLADE_ATTACK, 0.25f, 1f, 0.1f),
-                null)) {  // TODO cut sound for blades
+        BLADE(new WeaponEffects(SwingEffect.BLADE, null)) { // TODO cut sound for blades
 
             @Override
             public boolean shouldCrit(final Player player, final Entity target) {
@@ -219,10 +203,10 @@ public final class WeaponTypes {
          * Crits when the player is sprinting.
          * Typically for spear-like weapons.
          */
-        POLEARM(new SwingEffects(
-                CCParticleTypes.POLEARM_SWING,
-                new SoundOptions(CCSoundEvents.POLEARM_ATTACK, 1f, 1f, 0.1f),
-                new SoundOptions(CCSoundEvents.POLEARM_HIT, 1f, 1f, 0.1f))) {
+        POLEARM(new WeaponEffects(SwingEffect.POLEARM,
+                new Effect<>(
+                        null,
+                        new Effect.Sound(CCSoundEvents.POLEARM_HIT, 1f, 1f, 0.1f)))) {
 
             private static final float MIN_JOUST_SPEED = 0.2f; // Slowest horse is 0.24f
 
@@ -243,10 +227,10 @@ public final class WeaponTypes {
                 ByIdMap.continuous(WeaponType::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO),
                 WeaponType::ordinal);
 
-        public final SwingEffects swingEffects;
+        public final WeaponEffects effects;
 
-        private WeaponType(final SwingEffects swingEffects) {
-            this.swingEffects = swingEffects;
+        private WeaponType(final WeaponEffects effects) {
+            this.effects = effects;
         }
 
         /**
@@ -270,10 +254,9 @@ public final class WeaponTypes {
             return name().toLowerCase(Locale.ROOT);
         }
 
-        public static record SwingEffects(
-                @Nullable Supplier<ParticleType<SlashParticleOptions>> slashParticle,
-                @Nullable SoundOptions attackSound,
-                @Nullable SoundOptions hitSound) {
+        public static record WeaponEffects(
+                @Nullable SwingEffect swing,
+                @Nullable Effect<?> hit) {
         }
     }
 }

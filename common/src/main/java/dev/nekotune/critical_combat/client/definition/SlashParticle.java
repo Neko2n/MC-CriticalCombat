@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -17,6 +18,7 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Particles for weapon slashes.
@@ -26,30 +28,25 @@ public class SlashParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
     private final SlashParticleOptions options;
     private final @Nullable Entity followEntity;
-    private final double offsetX, offsetY, offsetZ;
+    private final Vec3 offset;
 
     protected SlashParticle(final ClientLevel level, final double x, final double y, final double z,
             final SlashParticleOptions options, final float size, final int lifetime,
             final SpriteSet sprites) {
-        super(level, x, y, z);
+        super(level, x + options.offset().x, y + options.offset().y, z + options.offset().z);
         this.sprites = sprites;
         this.options = options;
         final @Nullable Entity followEntity = options.followEntityId() != SlashParticleOptions.NO_ENTITY
                 ? level.getEntity(options.followEntityId())
                 : null;
         this.followEntity = followEntity;
-        if (followEntity != null) {
-            this.offsetX = x - followEntity.getX();
-            this.offsetY = y - followEntity.getY();
-            this.offsetZ = z - followEntity.getZ();
-        } else {
-            this.offsetX = this.offsetY = this.offsetZ = 0D;
-        }
+        this.offset = options.offset();
         this.oRoll = this.roll = 0f;
         this.lifetime = lifetime;
         this.quadSize = size * this.options.scale();
         this.hasPhysics = false;
         this.setSpriteFromAge(sprites);
+        this.updatePosition();
     }
 
     protected float globalYaw() {
@@ -62,6 +59,29 @@ public class SlashParticle extends TextureSheetParticle {
 
     protected float globalRoll() {
         return options.roll() * Mth.DEG_TO_RAD;
+    }
+
+    private void updatePosition() {
+        final @Nullable Entity followEntity = this.followEntity;
+        if (followEntity != null && !followEntity.isRemoved()) {
+            final Vector3f offsetO = new Quaternionf()
+                    .rotationYXZ(-followEntity.yRotO * Mth.DEG_TO_RAD, followEntity.xRotO * Mth.DEG_TO_RAD, 0f)
+                    .transform(this.offset.toVector3f());
+            final Vector3f offset = new Quaternionf()
+                    .rotationYXZ(-followEntity.getYRot() * Mth.DEG_TO_RAD, followEntity.getXRot() * Mth.DEG_TO_RAD, 0f)
+                    .transform(this.offset.toVector3f());
+            final double eyeHeight = followEntity.getEyeHeight();
+            this.xo = followEntity.xOld + offsetO.x();
+            this.yo = followEntity.yOld + eyeHeight + offsetO.y();
+            this.zo = followEntity.zOld + offsetO.z();
+            this.setPos(followEntity.getX() + offset.x(),
+                    followEntity.getY() + eyeHeight + offset.y(),
+                    followEntity.getZ() + offset.z());
+        } else {
+            this.xo = this.x;
+            this.yo = this.y;
+            this.zo = this.z;
+        }
     }
 
     @Override
@@ -82,19 +102,7 @@ public class SlashParticle extends TextureSheetParticle {
 
     @Override
     public void tick() {
-        final @Nullable Entity followEntity = this.followEntity;
-        if (followEntity != null && !followEntity.isRemoved()) {
-            this.xo = followEntity.xOld + this.offsetX;
-            this.yo = followEntity.yOld + this.offsetY;
-            this.zo = followEntity.zOld + this.offsetZ;
-            this.setPos(followEntity.getX() + this.offsetX,
-                    followEntity.getY() + this.offsetY,
-                    followEntity.getZ() + this.offsetZ);
-        } else {
-            this.xo = this.x;
-            this.yo = this.y;
-            this.zo = this.z;
-        }
+        this.updatePosition();
         if (this.age++ >= this.lifetime)
             this.remove();
         else
