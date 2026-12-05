@@ -8,8 +8,18 @@
     "settings": {
         "java.configuration.updateBuildConfiguration": "automatic",
         "java.compile.nullAnalysis.mode": "automatic",
-        "java.compile.nullAnalysis.nullable": ["javax.annotation.Nullable", "org.jetbrains.annotations.Nullable"],
-        "java.compile.nullAnalysis.nonnull": ["javax.annotation.Nonnull"],
+        "java.compile.nullAnalysis.nullable": [
+            "javax.annotation.Nullable",
+            "org.jetbrains.annotations.Nullable",
+            "org.eclipse.jdt.annotation.Nullable",
+            "org.springframework.lang.Nullable"
+        ],
+        "java.compile.nullAnalysis.nonnull": [
+            "javax.annotation.Nonnull",
+            "org.jetbrains.annotations.NotNull",
+            "org.eclipse.jdt.annotation.NonNull",
+            "org.springframework.lang.NonNull"
+        ],
         "java.compile.nullAnalysis.nonnullbydefault": ["javax.annotation.ParametersAreNonnullByDefault"],
         "java.settings.url": ".vscode/jdt.prefs",
         "java.jdt.ls.vmargs": "-Xmx4G -XX:+UseG1GC",
