@@ -107,7 +107,7 @@ public class CCConfig {
 
                 HEAT_PER_HIT = builder
                                 .translation("config.critical_combat.heat_per_hit")
-                                .defineInRange("heat_per_hit", 0.1D, 0D, 1D);
+                                .defineInRange("heat_per_hit", 0.15D, 0D, 1D);
 
                 HEAT_DRAIN = builder
                                 .translation("config.critical_combat.heat_drain")

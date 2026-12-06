@@ -17,6 +17,7 @@ import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.client.ItemInHandRendererMixin;
 import dev.nekotune.critical_combat.shared.WeaponTypes;
 import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
+import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
 import dev.nekotune.critical_combat.shared.registry.tags.CCItemTags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -54,6 +55,7 @@ public final class CCItemInHandRenderer_ {
     public final Minecraft minecraft;
     public final EntityRenderDispatcher entityRenderDispatcher;
     public final ItemRenderer itemRenderer;
+    private float weakBlockTicks = 0f;
 
     /**
      * @see ItemInHandRendererMixin#critical_combat$initItemInHandRendererExtension
@@ -86,21 +88,23 @@ public final class CCItemInHandRenderer_ {
             return;
         if (player.isScoping())
             return;
+        if (player.isAutoSpinAttack())
+            return;
         final @Nullable WeaponType weaponType = WeaponTypes.get(stack.getItem());
         if (weaponType == null)
             return;
+        if (player.isUsingItem() && player.getUseItemRemainingTicks() > 0
+                && player.getUsedItemHand() == hand)
+            return;
+
         final HumanoidArm arm = hand == InteractionHand.MAIN_HAND
                 ? player.getMainArm()
                 : player.getMainArm().getOpposite();
-
-        @Nullable
-        Matrix4f transform = null;
+        Matrix4f actionTransform = new Matrix4f();
         float attackStrength = player.getAttackStrengthScale(partialTicks);
-        if (player.isUsingItem() && player.getUseItemRemainingTicks() > 0
-                && player.getUsedItemHand() == hand) {
-            transform = this.getItemArmUseTransform(stack, arm, partialTicks);
-        } else if (swingProgress > 0f) {
-            transform = this.getItemArmSwingTransform(stack, arm, swingProgress, partialTicks);
+        attackStrength *= attackStrength * attackStrength;
+        if (swingProgress > 0f) {
+            actionTransform = this.getItemArmSwingTransform(stack, arm, swingProgress, partialTicks);
             attackStrength = Mth.map(swingProgress, 0f, 1f, 1f, attackStrength);
         }
         attackStrength = Mth.map(equippedProgress, 0f, 1f, attackStrength, 1f);
@@ -108,8 +112,8 @@ public final class CCItemInHandRenderer_ {
         poseStack.mulPose(this.getItemArmTransform(stack, arm));
         poseStack.mulPose(this.getItemArmEquipTransform(stack, arm, equippedProgress));
         poseStack.mulPose(this.getItemArmRecoverTransform(stack, arm, attackStrength));
-        if (transform != null) {
-            poseStack.mulPose(transform);
+        if (actionTransform != null) {
+            poseStack.mulPose(actionTransform);
         }
         final boolean isRightArm = arm == HumanoidArm.RIGHT;
         final ItemDisplayContext displayContext = isRightArm
@@ -119,6 +123,15 @@ public final class CCItemInHandRenderer_ {
                 poseStack, buffer, combinedLight);
         poseStack.popPose();
         ci.cancel(); // Override vanilla rendering
+    }
+    
+    /**
+     * @see ItemInHandRendererMixin#critical_combat$hookApplyUseAnimationTransform
+     */
+    public void applyUseAnimationTransform(final PoseStack poseStack,
+            final ItemStack stack, final AbstractClientPlayer player,
+            final HumanoidArm arm, final float partialTicks) {
+        poseStack.mulPose(this.getItemArmUseTransform(stack, player, arm, partialTicks));
     }
 
     /** Derived from {@link ItemInHandRenderer#applyItemArmTransform} */
@@ -163,26 +176,38 @@ public final class CCItemInHandRenderer_ {
      * Returns the transform to apply to the player's arm for using the given item.
      * 
      * @param stack        The item being held in the given arm
+     * @param player       The client player
      * @param arm          The arm being posed
      * @param partialTicks Partial ticks
-     * @return The transform to apply to the player's arm, or null if no transform
-     *         should be applied.
+     * @return The transform to apply to the player's arm.
      */
-    protected @Nullable Matrix4f getItemArmUseTransform(final ItemStack stack,
-            final HumanoidArm arm, final float partialTicks) {
+    protected Matrix4f getItemArmUseTransform(final ItemStack stack,
+            final AbstractClientPlayer player, final HumanoidArm arm,
+            final float partialTicks) {
+        final CCPlayer_ ccplayer = CCPlayer_.get(player);
         final float lf = arm == HumanoidArm.RIGHT ? 1f : -1f;
+        final PoseStack poseStack = new PoseStack();
+        poseStack.pushPose();
         final @Nullable WeaponType weaponType = WeaponTypes.get(stack.getItem());
-        if (weaponType == null)
-            return null;
-        switch (weaponType) {
-            case BLADE:
-                final Matrix4f transform = new Matrix4f();
-                transform.rotate(Axis.YP.rotationDegrees(lf * 45f));
-                transform.rotate(Axis.XP.rotationDegrees(lf * -90f));
-                return transform;
-            default:
-                return null;
+        if (weaponType != null) {
+            switch (weaponType) {
+                case BLADE:
+                    poseStack.mulPose(Axis.YP.rotationDegrees(lf * 45f));
+                    poseStack.mulPose(Axis.XP.rotationDegrees(lf * -90f));
+                default:
+                    break;
+            }
         }
+        if (player.isBlocking() && ccplayer.blockingTracker.isWeak()) {
+            final float wobbleY = Mth.sin(this.weakBlockTicks * (float) Math.PI / 5f / 10f);
+            final float wobbleZ = Mth.sin(this.weakBlockTicks * (float) Math.PI / 7f / 10f);
+            poseStack.translate(0f, lf * 0.005f * wobbleY, lf * 0.01f * wobbleZ);
+            poseStack.mulPose(Axis.XP.rotationDegrees(lf * 1f * wobbleZ));
+            this.weakBlockTicks += partialTicks;
+        } else {
+            this.weakBlockTicks = 0f;
+        }
+        return poseStack.last().pose();
     }
 
     /**
@@ -193,14 +218,13 @@ public final class CCItemInHandRenderer_ {
      * @param arm           The arm being posed
      * @param swingProgress The progress [0-1) of the player's swing
      * @param partialTicks  Partial ticks
-     * @return The transform to apply to the player's arm, or null if no transform
-     *         should be applied.
+     * @return The transform to apply to the player's arm.
      */
-    protected @Nullable Matrix4f getItemArmSwingTransform(final ItemStack stack,
+    protected Matrix4f getItemArmSwingTransform(final ItemStack stack,
             final HumanoidArm arm, final float swingProgress, final float partialTicks) {
         final @Nullable FirstPersonSwingAnimation swingAnimation = FirstPersonSwingAnimations.get(stack.getItem());
         if (swingAnimation == null)
-            return null;
+            return new Matrix4f();
         final PoseStack poseStack = new PoseStack();
         poseStack.pushPose();
         swingAnimation.applyTransform(poseStack, arm, swingProgress, partialTicks);

@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -22,10 +23,11 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 
 @Mixin(value = ItemInHandRenderer.class)
-public class ItemInHandRendererMixin implements ClassExtensionMixin<CCItemInHandRenderer_> {
+public abstract class ItemInHandRendererMixin implements ClassExtensionMixin<CCItemInHandRenderer_> {
 
     @Unique
     private CCItemInHandRenderer_ critical_combat$itemInHandRendererExtension;
@@ -64,6 +66,26 @@ public class ItemInHandRendererMixin implements ClassExtensionMixin<CCItemInHand
         this.critical_combat$itemInHandRendererExtension
                 .renderArmWithItem(player, partialTicks, pitch, hand, swingProgress,
                         stack, equippedProgress, poseStack, buffer, combinedLight, ci);
+    }
+
+    @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;applyItemArmTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/HumanoidArm;F)V", shift = At.Shift.AFTER), slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getUseAnimation()Lnet/minecraft/world/item/UseAnim;"), to = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/AbstractClientPlayer;isAutoSpinAttack()Z")), require = 1)
+    private void critical_combat$hookApplyUseAnimationTransform(
+            final AbstractClientPlayer player,
+            final float partialTicks,
+            final float pitch,
+            final InteractionHand hand,
+            final float swingProgress,
+            final ItemStack stack,
+            final float equippedProgress,
+            final PoseStack poseStack,
+            final MultiBufferSource buffer,
+            final int combinedLight,
+            final CallbackInfo ci) {
+        final HumanoidArm arm = hand == InteractionHand.MAIN_HAND
+                ? player.getMainArm()
+                : player.getMainArm().getOpposite();
+        this.critical_combat$itemInHandRendererExtension
+                .applyUseAnimationTransform(poseStack, stack, player, arm, partialTicks);
     }
 
     /**

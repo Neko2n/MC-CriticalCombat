@@ -64,7 +64,8 @@ public enum SwingEffect {
                             options.pitch() - 10f,
                             options.roll() + (float) random.triangle(0D, 10D),
                             options.scale(),
-                            options.offset())),
+                            options.offset().add(
+                                    new Vec3(0f, 0f, -0.1f)))),
             new Effect.Sound(
                     CCSoundEvents.LIGHT_ATTACK,
                     0.25f,
@@ -79,12 +80,12 @@ public enum SwingEffect {
                                 options.type(),
                                 options.followEntityId(),
                                 options.flipped(),
-                                options.yaw() - 10f * f,
-                                options.pitch(),
-                                options.roll() - 45f * f,
+                                options.yaw() - 8f * f,
+                                options.pitch() + 2f,
+                                options.roll() - 80f * f,
                                 options.scale(),
                                 options.offset().add(
-                                        new Vec3(-0.3f * f, 0f, 0.2f)));
+                                        new Vec3(-0.3f * f, 0.1f, 0f)));
                     }),
             new Effect.Sound(
                     CCSoundEvents.POLEARM_ATTACK,
@@ -127,7 +128,7 @@ public enum SwingEffect {
                 flipped = !flipped;
         }
 
-        final Vec3 offset = new Vec3(0D, -0.2D, 0.8D);
+        final Vec3 offset = new Vec3(0D, -0.4D, 1.5D);
         final Vec3 position = entity.getEyePosition().add(offset
                 .xRot(-entity.getXRot() * Mth.DEG_TO_RAD)
                 .yRot(-entity.getYRot() * Mth.DEG_TO_RAD));
@@ -137,7 +138,7 @@ public enum SwingEffect {
             final float yaw = entity.getYRot();
             final float pitch = entity.getXRot();
             final var particleOptions = new SlashParticleOptions(particle.particleType().get(),
-                    entity.getId(), flipped, yaw, pitch, 0f, 1f, offset);
+                    entity.getId(), flipped, yaw, pitch, 0f, 2f, offset);
             particle.spawn(level, particleOptions, position, Vec3.ZERO);
         }
 
