@@ -1,6 +1,9 @@
-package dev.nekotune.critical_combat.shared;
+package dev.nekotune.critical_combat.shared.extensions;
 
 import java.util.Collection;
+import java.util.EnumMap;
+import java.util.Map;
+
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -11,10 +14,13 @@ import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.client.MinecraftMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.shared.PlayerMixin;
+import dev.nekotune.critical_combat.shared.SwingEffect;
+import dev.nekotune.critical_combat.shared.WeaponTypes;
 import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
 import dev.nekotune.critical_combat.util.Effect;
 import dev.nekotune.critical_combat.util.TickDataTracker;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
@@ -62,7 +68,10 @@ public final class CCPlayer_ {
     public final CameraTracker cameraTracker;
     public final SlashTracker slashTracker = new SlashTracker();
     public final BlockingTracker blockingTracker = new BlockingTracker();
-    private final SynchedData synchedData;
+    public final EnumMap<InteractionHand, HandTracker> handTrackers = new EnumMap<>(Map.of(
+            InteractionHand.MAIN_HAND, new HandTracker(),
+            InteractionHand.OFF_HAND, new HandTracker()));
+    public final SynchedData synchedData;
     private int combatWearCooldownTicks = 0;
     private int swingFXCooldownTicks = 0;
 
@@ -90,6 +99,7 @@ public final class CCPlayer_ {
     public void tick(final CallbackInfo ci) {
         this.cameraTracker.tick();
         this.blockingTracker.tick(this);
+        this.handTrackers.forEach((hand, tracker) -> tracker.tick(this, hand));
 
         // Drain attack heat passively over time
         final float heatLoss = CCConfig.HEAT_DRAIN.get().floatValue() / SharedConstants.TICKS_PER_SECOND;
@@ -246,29 +256,6 @@ public final class CCPlayer_ {
             }
             ci.cancel();
         }
-
-        // Apply the damage to your block strength
-        final float damageMod = weaponType == WeaponType.BLADE ? 0.1f : 0.05f;
-        final float bs = this.blockingTracker.getBlockingStrength() - (damageAmount * damageMod);
-        if (!this.player.level().isClientSide)
-            this.player.getEntityData().set(this.synchedData.blockingStrength(),
-                    Mth.clamp(bs, 0f, 1f));
-    }
-
-    /**
-     * Only runs on the server-side due to how {@link Player#hurt} works
-     * 
-     * @see PlayerMixin#critical_combat$hookBlockUsingShield
-     */
-    public void blockUsingShield(final LivingEntity attacker, final CallbackInfo ci) {
-
-        // Getting hit while in weak block stops the block and puts a cooldown
-        final @Nullable ItemStack blockingItem = this.blockingTracker.getLastBlockingItem();
-        if (this.blockingTracker.isWeak() && blockingItem != null) {
-            this.player.stopUsingItem();
-            final int cdTicks = Mth.ceil(CCConfig.BLOCK_COOLDOWN_WEAK.get() * SharedConstants.TICKS_PER_SECOND);
-            player.getCooldowns().addCooldown(blockingItem.getItem(), cdTicks);
-        }
     }
 
     /**
@@ -388,6 +375,38 @@ public final class CCPlayer_ {
          */
         public float getBlockingStrengthDrainPerTick() {
             return this.blockingStrengthDrainPerTick;
+        }
+    }
+
+    public static final class HandTracker {
+        private float attackStrengthDelay = 0f;
+        private int equipTicker = 0;
+        private ItemStack lastHeldItem = ItemStack.EMPTY;
+
+        public void tick(final CCPlayer_ ccplayer, final InteractionHand hand) {
+            this.equipTicker++;
+            final ItemStack heldItem = ccplayer.player.getItemInHand(hand);
+            if (!HandTracker.sameItemIgnoreDurability(heldItem, this.lastHeldItem)) {
+                this.equipTicker = 0;
+                this.lastHeldItem = heldItem;
+            }
+            this.attackStrengthDelay = ccplayer.player.getCurrentItemAttackStrengthDelay();
+        }
+
+        /**
+         * @return The progress of equipping a new item, in the range of 0-1.
+         */
+        public float getEquipProgress(final float adjustTicks) {
+            return Mth.clamp(((float) this.equipTicker + adjustTicks) / this.attackStrengthDelay, 0.0f, 1.0f);
+        }
+
+        private static boolean sameItemIgnoreDurability(final ItemStack a, final ItemStack b) {
+            if (!ItemStack.isSameItem(a, b))
+                return false;
+            final ItemStack a2 = a.copy(), b2 = b.copy();
+            a2.remove(DataComponents.DAMAGE);
+            b2.remove(DataComponents.DAMAGE);
+            return ItemStack.matches(a2, b2);
         }
     }
 

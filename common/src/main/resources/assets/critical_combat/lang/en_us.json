@@ -71,5 +71,11 @@
     "config.critical_combat.axes_disable_blocking.tooltip": "Whether axes should be able to break past shields/blades. If set to false, only HEAVY-type weapons can break past shields/blades.",
 
     "config.critical_combat.disable_custom_renderer": "Disable Custom Hand Renderer",
-    "config.critical_combat.disable_custom_renderer.tooltip": "Disables the custom first-person hand renderer. Set this to true if you have mods like Punchy! or Hold My Items installed."
+    "config.critical_combat.disable_custom_renderer.tooltip": "Disables the custom first-person hand renderer. Set this to true if you have mods like Punchy! or Hold My Items installed.",
+
+    "config.critical_combat.toggle_scoop_animation": "Shovels Scoop",
+    "config.critical_combat.toggle_scoop_animation.tooltip": "Should weapons which deal upwards knockback (shovels) have a \"scoop\" swinging animation.",
+
+    "config.critical_combat.heavy_always_disables_block": "Heavy Weapons Always Disable Block",
+    "config.critical_combat.heavy_always_disables_block.tooltip": "Should heavy weapons always break past shields/blades, or should they require being charged."
 }

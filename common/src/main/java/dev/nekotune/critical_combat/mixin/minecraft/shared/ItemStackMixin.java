@@ -9,9 +9,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import dev.nekotune.critical_combat.CCConfig;
-import dev.nekotune.critical_combat.shared.CCPlayer_;
 import dev.nekotune.critical_combat.shared.WeaponTypes;
 import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
+import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
 import net.minecraft.SharedConstants;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;

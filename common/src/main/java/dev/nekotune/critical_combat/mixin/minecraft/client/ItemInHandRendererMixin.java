@@ -1,24 +1,26 @@
 package dev.nekotune.critical_combat.mixin.minecraft.client;
 
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import dev.nekotune.critical_combat.client.model.CCItemInHandRenderer_;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
+import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
@@ -27,6 +29,10 @@ public class ItemInHandRendererMixin implements ClassExtensionMixin<CCItemInHand
 
     @Unique
     private CCItemInHandRenderer_ critical_combat$itemInHandRendererExtension;
+
+    @Shadow
+    @Final
+    private Minecraft minecraft;
 
     @Override
     public CCItemInHandRenderer_ critical_combat$getExtension() {
@@ -61,20 +67,15 @@ public class ItemInHandRendererMixin implements ClassExtensionMixin<CCItemInHand
     }
 
     /**
-     * Backported fix from 1.21.11 stopping comparisons from failing when
-     * an item loses durability.
-     * (fixes the re-equip animation playing when an item takes damage)
+     * Only play the equip animation when you're actually equipping the item.
      */
-    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;matches(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z"))
-    private boolean critical_combat$ignoreDamageForSwap(final ItemStack a, final ItemStack b,
-            final Operation<Boolean> original) {
-        if (original.call(a, b))
-            return true;
-        if (!ItemStack.isSameItem(a, b))
-            return false;
-        final ItemStack a2 = a.copy(), b2 = b.copy();
-        a2.remove(DataComponents.DAMAGE);
-        b2.remove(DataComponents.DAMAGE);
-        return ItemStack.matches(a2, b2);
+    @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getAttackStrengthScale(F)F"))
+    private float critical_combat$onlyCooldownOnEquip(final float original) {
+        final LocalPlayer localPlayer = this.minecraft.player;
+        if (localPlayer != null) {
+            final CCPlayer_ ccplayer = CCPlayer_.get(localPlayer);
+            return ccplayer.handTrackers.get(InteractionHand.MAIN_HAND).getEquipProgress(1f);
+        }
+        return original;
     }
 }

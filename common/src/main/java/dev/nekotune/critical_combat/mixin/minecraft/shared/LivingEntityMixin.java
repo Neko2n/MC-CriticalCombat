@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
-import dev.nekotune.critical_combat.shared.CCLivingEntity_;
+import dev.nekotune.critical_combat.shared.extensions.CCLivingEntity_;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -58,5 +58,11 @@ public abstract class LivingEntityMixin implements ClassExtensionMixin<CCLivingE
     @ModifyConstant(method = "isBlocking", constant = @Constant(intValue = 5))
     private int critical_combat$modifyBlockingDelay(final int original) {
         return this.critical_combat$livingEntityExtension.modifyBlockingDelay(original);
+    }
+
+    @Inject(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurtCurrentlyUsedShield(F)V", shift = At.Shift.AFTER))
+    private void critical_combat$hookBlockedDamage(final DamageSource source, final float amount,
+            final CallbackInfoReturnable<Boolean> cir) {
+        this.critical_combat$livingEntityExtension.blockedDamage(source, amount);
     }
 }

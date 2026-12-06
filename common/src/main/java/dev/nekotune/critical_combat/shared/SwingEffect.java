@@ -9,6 +9,7 @@ import dev.nekotune.critical_combat.client.ClientNetworkHandler;
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.server.ServerNetworkHandler;
 import dev.nekotune.critical_combat.shared.definition.SlashParticleOptions;
+import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
 import dev.nekotune.critical_combat.shared.registry.CCParticleTypes;
 import dev.nekotune.critical_combat.shared.registry.CCSoundEvents;
 import dev.nekotune.critical_combat.util.Effect;
@@ -83,7 +84,7 @@ public enum SwingEffect {
                                 options.roll() - 45f * f,
                                 options.scale(),
                                 options.offset().add(
-                                        new Vec3(-0.25f * f, 0.05f, 0.1f)));
+                                        new Vec3(-0.3f * f, 0f, 0.2f)));
                     }),
             new Effect.Sound(
                     CCSoundEvents.POLEARM_ATTACK,

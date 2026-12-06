@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.nekotune.critical_combat.CCConfig;
-import dev.nekotune.critical_combat.shared.CCPlayer_;
+import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.HitResult;

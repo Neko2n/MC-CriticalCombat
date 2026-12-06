@@ -80,6 +80,12 @@ public class CCConfig {
         /** Disables the custom first-person hand renderer */
         public static final ModConfigSpec.BooleanValue DISABLE_CUSTOM_RENDERER;
 
+        /** Whether items which deal upwards knockback (shovels) should "scoop" */
+        public static final ModConfigSpec.BooleanValue TOGGLE_SCOOP_ANIMATION;
+
+        /** Whether heavy weapons always disable block, or only when charged */
+        public static final ModConfigSpec.BooleanValue HEAVY_ALWAYS_DISABLES_BLOCK;
+
         static {
                 final ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -162,6 +168,14 @@ public class CCConfig {
                 DISABLE_CUSTOM_RENDERER = builder
                                 .translation("config.critical_combat.disable_custom_renderer")
                                 .define("disable_custom_renderer", false);
+
+                TOGGLE_SCOOP_ANIMATION = builder
+                                .translation("config.critical_combat.toggle_scoop_animation")
+                                .define("toggle_scoop_animation", true);
+
+                HEAVY_ALWAYS_DISABLES_BLOCK = builder
+                                .translation("config.critical_combat.heavy_always_disables_block")
+                                .define("heavy_always_disables_block", false);
 
                 SPEC = builder.build();
         }

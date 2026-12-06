@@ -5,11 +5,11 @@ import java.util.WeakHashMap;
 import javax.annotation.Nullable;
 
 import dev.nekotune.critical_combat.platform.Platform;
-import dev.nekotune.critical_combat.shared.CCPlayer_;
 import dev.nekotune.critical_combat.shared.SwingEffect;
 import dev.nekotune.critical_combat.shared.WeaponTypes;
 import dev.nekotune.critical_combat.shared.SwingEffect.SwingFXPayload;
 import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
+import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
