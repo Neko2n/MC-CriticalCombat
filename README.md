@@ -13,7 +13,7 @@ I'll generally allow derivative works (ports, modified jars for modpacks, etc.) 
 Critical Combat - Minecraft Mod
 
 5 weapon classes:
-**Defaults** which deal crits at full charge while falling (vanilla combat).
+**Basics** which deal crits at full charge while falling (vanilla combat).
 **Blades** which can block, deal aoe damage at full charge (innate sweeping edge), and crit when your camera is moving fast at full charge.
 **Light Weapons** which function like 1.8, deal reduced knockback, and deal crits when up close.
 **Heavy Weapons** which have to charge up before swinging and can be charged up extra to deal a crit. charging slows you down, just like charging a bow. swings in front of you in an arc, hitting all entities in range of you. Heavy weapons require two hands, disabling whatever's in your offhand slot and displaying a special holding animation. Requires charging up to mine blocks, too.
@@ -78,10 +78,8 @@ Tasks
 ~~- Add a "Dagger" item, crafted from putting a Black Shard on top of a Blaze Rod~~
 ~~- Create datagen system for item models, tags, recipes, etc.~~
 - Add a "Detonation" enchantment for the Dagger, which makes your attacks explode and deal 10x knockback at >= 0.9 heat (resets your heat to 0 on proc)
-- Add a "Richochet" enchantment for the Dagger, which makes the knife projectile bounce between nearby enemies before bouncing back in your direction
-- Give the Dagger compatibility with loyalty, sharpness, unbreaking, smite, bane of arthropods, and fire aspect
-- Add a "Blitz" enchantment for the Dagger, which teleports you to
-enemies hit by your projectile, instantly maxes out your heat, and makes you temporarily immune to taking damage from them. Also instantly returns the dagger to your inventory on successful hits. Exclusive with richochet and loyalty.
+- Give the Dagger compatibility with sharpness, looting, unbreaking, smite, bane of arthropods, and fire aspect
+- Add a "Blitz" enchantment for the Dagger, which gives you a movement speed boost scaling with your heat. Exclusive with detonation.
 
 ### Feature 4 - Two-handed Items
 
@@ -103,11 +101,12 @@ Tasks
 _Give BLADE-type items innate sweeping edge on every swing, and add functionality for parrying with them as substitutes for shields._
 
 Tasks
-- Give blade-type weapons unique interact functionality, wired through CCItemExtension, where they block attacks in a 0.5s (configurable) window.
-- Unique first-person animation for blocking that resembles 1.8 blocking. The sword falls down a bit after the block window closes.
-- Show the shield block icon when your parry window is active, and show a smaller gray shield icon after your parry window closes.
-- Make all swings with blade-type weapons activate sweeping edge, whether you landed a hit or not
-- Alternate the slash direction of the sweeping edge particles if you're swinging in rapid succession
+- ~~Give blade-type weapons unique interact functionality where they block attacks in a 0.5s (configurable) window.~~
+- ~~Unique first-person animation for blocking that resembles 1.8 blocking. The sword falls down a bit after the block window closes.~~
+- ~~Show the shield block icon when your parry window is active, and show a smaller gray shield icon after your parry window closes.~~
+- ~~Make all swings with blade-type weapons activate sweeping edge, whether you landed a hit or not~~
+- ~~Alternate the slash direction of the sweeping edge particles if you're swinging in rapid succession~~
+- Remove the vanilla sweeping edge SFX and VFX to prevent overlap
 
 ### Feature 6 - Heavy Weapons
 
@@ -167,12 +166,12 @@ Tasks
 - Ensure compatibility with PlayerAnimator
 - Ensure compatibility with the FirstPersonAnimations mod
 - Ensure compatibility with Create Aeronautics (Flywheel)
-- Document Hold My Items (HMI) as incompatible in the README
+- Document Hold My Items (HMI) and Punchy! as incompatible in the README
 - Client config toggle for custom two-handed animations
 - Client config toggles for custom weapon type animations
 
 ### Polish
 
 - Add arrows to the deflectable_projectiles entity tag
-- Unique "stab" attack particle for polearms
+- ~~Unique "stab" attack particle for polearms~~
 - ~~Remove the extra durability loss from attacking with digging tools~~
