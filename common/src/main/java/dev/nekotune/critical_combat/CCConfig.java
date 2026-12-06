@@ -77,6 +77,9 @@ public class CCConfig {
         /** Whether axes should disable blocking, or only HEAVY-type weapons */
         public static final ModConfigSpec.BooleanValue AXES_DISABLE_BLOCKING;
 
+        /** Disables the custom first-person hand renderer */
+        public static final ModConfigSpec.BooleanValue DISABLE_CUSTOM_RENDERER;
+
         static {
                 final ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -155,6 +158,10 @@ public class CCConfig {
                 AXES_DISABLE_BLOCKING = builder
                                 .translation("config.critical_combat.axes_disable_blocking")
                                 .define("axes_disable_blocking", true);
+
+                DISABLE_CUSTOM_RENDERER = builder
+                                .translation("config.critical_combat.disable_custom_renderer")
+                                .define("disable_custom_renderer", false);
 
                 SPEC = builder.build();
         }

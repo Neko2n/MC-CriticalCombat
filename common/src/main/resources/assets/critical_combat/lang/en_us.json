@@ -68,5 +68,8 @@
     "config.critical_combat.block_cooldown_broken.tooltip": "How long of a cooldown, in seconds, should be applied when your block is broken (eg. when your shield is hit by an axe). In vanilla, this is 5 seconds.",
 
     "config.critical_combat.axes_disable_blocking": "Strong Axes",
-    "config.critical_combat.axes_disable_blocking.tooltip": "Whether axes should be able to break past shields/blades. If set to false, only HEAVY-type weapons can break past shields/blades."
+    "config.critical_combat.axes_disable_blocking.tooltip": "Whether axes should be able to break past shields/blades. If set to false, only HEAVY-type weapons can break past shields/blades.",
+
+    "config.critical_combat.disable_custom_renderer": "Disable Custom Hand Renderer",
+    "config.critical_combat.disable_custom_renderer.tooltip": "Disables the custom first-person hand renderer. Set this to true if you have mods like Punchy! or Hold My Items installed."
 }
