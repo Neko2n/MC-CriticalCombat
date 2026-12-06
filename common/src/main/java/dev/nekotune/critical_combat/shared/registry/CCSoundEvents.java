@@ -17,8 +17,8 @@ public interface CCSoundEvents {
     public static final RegistryProvider<SoundEvent> SOUND_EVENTS = Platform.get()
             .openRegistry(() -> BuiltInRegistries.SOUND_EVENT);
 
-    /** Attack sound for DEFAULT-type weapons */
-    public static final Supplier<SoundEvent> DEFAULT_ATTACK = define("default_attack");
+    /** Attack sound for BASIC-type weapons */
+    public static final Supplier<SoundEvent> BASIC_ATTACK = define("basic_attack");
 
     /** Attack sound for LIGHT-type weapons */
     public static final Supplier<SoundEvent> LIGHT_ATTACK = define("light_attack");

@@ -114,7 +114,7 @@ public final class WeaponTypes {
          * Weapons that behave as default vanilla weapons.
          * Crits when falling.
          */
-        DEFAULT(new WeaponEffects(SwingEffect.DEFAULT, null)) {
+        BASIC(new WeaponEffects(SwingEffect.BASIC, null)) {
 
             @Override
             public boolean shouldCrit(final Player player, final Entity target) {

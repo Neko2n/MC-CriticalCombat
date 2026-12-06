@@ -6,7 +6,7 @@
     "subtitles.critical_combat.polearm_attack": "Spear jabs",
     "subtitles.critical_combat.polearm_hit": "Spear hits",
     "subtitles.critical_combat.blade_attack": "Sword slashes",
-    "subtitles.critical_combat.default_attack": "Weapon swings",
+    "subtitles.critical_combat.basic_attack": "Weapon swings",
     "subtitles.critical_combat.blade_block": "Sword blocks",
 
     "critical_combat.configuration.title": "Critical Combat Configuration",

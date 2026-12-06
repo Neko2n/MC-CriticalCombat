@@ -83,7 +83,7 @@ public final class WeaponTypeDataManager extends SimplePreparableReloadListener<
         // POLEARM to weapons extending from ProjectileItem,
         // LIGHT to weapons with >= 2.0 attack speed,
         // HEAVY to weapons with <= 0.6 attack speed,
-        // DEFAULT to all other items that deal increased damage
+        // BASIC to all other items that deal increased damage
 
         // Class-based mappings
         if (item instanceof SwordItem)
@@ -100,7 +100,7 @@ public final class WeaponTypeDataManager extends SimplePreparableReloadListener<
                 || item instanceof AxeItem
                 || item instanceof ShovelItem
                 || item instanceof PickaxeItem)
-            return WeaponType.DEFAULT;
+            return WeaponType.BASIC;
 
         // Attribute-based mappings
         boolean isWeapon = false;
@@ -121,7 +121,7 @@ public final class WeaponTypeDataManager extends SimplePreparableReloadListener<
                 return WeaponType.LIGHT;
             if (attackSpeed.getValue() <= 0.6f)
                 return WeaponType.HEAVY;
-            return WeaponType.DEFAULT;
+            return WeaponType.BASIC;
         }
 
         return null;

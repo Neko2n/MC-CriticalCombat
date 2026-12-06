@@ -29,10 +29,10 @@ import net.minecraft.world.phys.Vec3;
 
 @ParametersAreNonnullByDefault
 public enum SwingEffect {
-    DEFAULT(new Effect<>(
+    BASIC(new Effect<>(
             null,
             new Effect.Sound(
-                    CCSoundEvents.DEFAULT_ATTACK,
+                    CCSoundEvents.BASIC_ATTACK,
                     0.25f,
                     0.8f,
                     0.1f))),

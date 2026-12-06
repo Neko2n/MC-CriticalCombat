@@ -53,7 +53,7 @@ Tasks
 - HEAVY-type weapons crit when their charge is 200%
 - ~~BLADE-type weapons crit when the camera/player is moving fast~~
 - ~~POLEARM-type weapons crit while sprinting~~
-- ~~DEFAULT-type weapons follow vanilla crit logic~~
+- ~~BASIC-type weapons follow vanilla crit logic~~
 
 ### Feature 2 - Light Weapons 1.8 Combat
 
