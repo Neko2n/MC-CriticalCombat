@@ -24,6 +24,7 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.GameType;
 
@@ -112,7 +113,8 @@ public class CCCrosshair {
     protected void renderCrosshair(final GuiGraphics guiGraphics,
             final DeltaTracker deltaTracker) {
         final LocalPlayer localPlayer = Objects.requireNonNull(this.minecraft.player);
-        if (localPlayer.isBlocking())
+        final CCPlayer_ ccplayer = CCPlayer_.get(localPlayer);
+        if (localPlayer.isBlocking() && !ccplayer.blockingTracker.isWeak())
             return;
         RenderSystem.blendFuncSeparate(
                 GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR,
@@ -134,7 +136,7 @@ public class CCCrosshair {
     protected void renderAttackIndicator(final GuiGraphics guiGraphics,
             final DeltaTracker deltaTracker) {
         final LocalPlayer localPlayer = Objects.requireNonNull(this.minecraft.player);
-        if (localPlayer.isBlocking())
+        if (localPlayer.isUsingItem())
             return;
 
         // Inverted colors blend function, matching the crosshair
@@ -212,7 +214,8 @@ public class CCCrosshair {
     protected void renderBlockIndicator(final GuiGraphics guiGraphics,
             final DeltaTracker deltaTracker) {
         final LocalPlayer localPlayer = Objects.requireNonNull(this.minecraft.player);
-        if (!localPlayer.isBlocking())
+        final CCPlayer_ ccplayer = CCPlayer_.get(localPlayer);
+        if (!localPlayer.isBlocking() || ccplayer.blockingTracker.isWeak())
             return;
 
         // Inverted colors blend function, matching the crosshair
@@ -225,40 +228,16 @@ public class CCCrosshair {
         final int x = (guiGraphics.guiWidth() - 15) / 2;
         final int y = (guiGraphics.guiHeight() - 15) / 2;
 
-        final CCPlayer_ ccplayer = CCPlayer_.get(localPlayer);
         final float blockingStrength = ccplayer.blockingTracker.getBlockingStrength();
-        if (ccplayer.blockingTracker.getBlockingStrengthDrainPerTick() > 0f) {
-            if (!ccplayer.blockingTracker.isWeak()) {
-                blitBlockIndicatorMeter(guiGraphics, x, y + 16, blockingStrength);
-            }
-            final ResourceLocation sprite = ccplayer.blockingTracker.isWeak()
-                    ? this.sprites().blockIndicator().weak()
-                    : this.sprites().blockIndicator().full();
-            guiGraphics.blitSprite(sprite, x, y, 15, 15);
-        } else {
-            final int vHeight = Math.clamp((int) (blockingStrength * 16f), 0, 15);
-            final int vOffset = 15 - vHeight;
-            guiGraphics.blitSprite(this.sprites().blockIndicator().weak(), x, y, 15, 15);
-            guiGraphics.blitSprite(this.sprites().blockIndicator().full(), 15, 15, 0, vOffset,
-                    x, y + vOffset, 15, vHeight);
-        }
+        guiGraphics.blitSprite(this.sprites().blockIndicator().background(), x, y, 15, 15);
+        final int vHeight = Math.clamp(Mth.ceil(blockingStrength * 16f) + 1, 0, 15);
+        final int vOffset = 15 - vHeight;
+        guiGraphics.blitSprite(this.sprites().blockIndicator().full(), 15, 15, 0, vOffset,
+                x, y + vOffset, 15, vHeight);
 
         // Reset render state
         guiGraphics.setColor(1f, 1f, 1f, 1f);
         RenderSystem.defaultBlendFunc();
-    }
-
-    private void blitBlockIndicatorMeter(final GuiGraphics guiGraphics,
-            final int x, final int y, final float fillAmount) {
-        final int uWidth = Math.clamp((int) (fillAmount * 16f), 0, 15);
-
-        // Blit the unfilled meter background
-        if (fillAmount < 1f)
-            guiGraphics.blitSprite(this.sprites().blockIndicator().meterBackground(), x, y, 15, 2);
-
-        // Blit the meter's fill/progress
-        guiGraphics.blitSprite(this.sprites().blockIndicator().meterProgress(), 15, 2, 0, 0,
-                x, y, uWidth, 2);
     }
 
     public static record CrosshairSprites(
@@ -278,11 +257,7 @@ public class CCCrosshair {
                         ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID,
                                 "hud/crosshair_block_indicator_full"),
                         ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID,
-                                "hud/crosshair_block_indicator_weak"),
-                        ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID,
-                                "hud/crosshair_block_indicator_meter_background"),
-                        ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID,
-                                "hud/crosshair_block_indicator_meter_progress")));
+                                "hud/crosshair_block_indicator_background")));
 
         public static record AttackIndicatorSprites(
                 ResourceLocation plus,
@@ -292,9 +267,7 @@ public class CCCrosshair {
 
         public static record BlockIndicatorSprites(
                 ResourceLocation full,
-                ResourceLocation weak,
-                ResourceLocation meterBackground,
-                ResourceLocation meterProgress) {
+                ResourceLocation background) {
         }
     }
 }
