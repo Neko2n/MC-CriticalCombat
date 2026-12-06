@@ -1,6 +1,5 @@
 package dev.nekotune.critical_combat.shared.extensions;
 
-import java.util.Collection;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -18,7 +17,6 @@ import dev.nekotune.critical_combat.shared.SwingEffect;
 import dev.nekotune.critical_combat.shared.WeaponTypes;
 import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
 import dev.nekotune.critical_combat.util.Effect;
-import dev.nekotune.critical_combat.util.TickDataTracker;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -34,7 +32,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -65,7 +62,6 @@ public final class CCPlayer_ {
     }
 
     public final Player player;
-    public final CameraTracker cameraTracker;
     public final SlashTracker slashTracker = new SlashTracker();
     public final BlockingTracker blockingTracker = new BlockingTracker();
     public final EnumMap<InteractionHand, HandTracker> handTrackers = new EnumMap<>(Map.of(
@@ -78,7 +74,6 @@ public final class CCPlayer_ {
     public CCPlayer_(final Player player, final SynchedData synchedData) {
         this.player = player;
         this.synchedData = synchedData;
-        this.cameraTracker = new CameraTracker(player);
     }
 
     /**
@@ -97,7 +92,6 @@ public final class CCPlayer_ {
      * @see PlayerMixin#critical_combat$hookTick
      */
     public void tick(final CallbackInfo ci) {
-        this.cameraTracker.tick();
         this.blockingTracker.tick(this);
         this.handTrackers.forEach((hand, tracker) -> tracker.tick(this, hand));
 
@@ -255,30 +249,6 @@ public final class CCPlayer_ {
                 }
             }
             ci.cancel();
-        }
-    }
-
-    /**
-     * Tracks the player's camera movement across
-     * {@link CameraTracker#HISTORY_TICKS} ticks.
-     */
-    public static final class CameraTracker extends TickDataTracker<Vec2> {
-        private static final int HISTORY_TICKS = 3;
-
-        public CameraTracker(final Player player) {
-            super(HISTORY_TICKS, () -> new Vec2(player.getYRot(), player.getXRot()));
-        }
-
-        @Override
-        protected Vec2 compute(final Vec2 presentValue, final Collection<Vec2> oldValues) {
-            float summedDeltaYaw = 0f;
-            float summedDeltaPitch = 0f;
-            for (final Vec2 oldValue : oldValues) {
-                summedDeltaYaw += Mth.wrapDegrees(presentValue.x - oldValue.x);
-                summedDeltaPitch += presentValue.y - oldValue.y;
-            }
-            final int ticksPassed = oldValues.size();
-            return new Vec2(summedDeltaYaw / ticksPassed, summedDeltaPitch / ticksPassed);
         }
     }
 

@@ -8,13 +8,10 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import com.mojang.serialization.Codec;
 
-import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.client.ClientNetworkHandler;
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.server.CriticalCombatServer;
-import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
-import dev.nekotune.critical_combat.shared.extensions.CCPlayer_.CameraTracker;
 import dev.nekotune.critical_combat.shared.registry.CCSoundEvents;
 import dev.nekotune.critical_combat.util.Effect;
 import io.netty.buffer.ByteBuf;
@@ -26,7 +23,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ByIdMap;
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -36,8 +32,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Service containing mappings for items' WeaponTypes
@@ -179,23 +173,7 @@ public final class WeaponTypes {
 
             @Override
             public boolean shouldCrit(final Player player, final Entity target) {
-                final CameraTracker cameraTracker = CCPlayer_.get(player).cameraTracker;
-                final Vec3 movement = player.getKnownMovement();
-                final float yawRad = player.getYRot() * Mth.DEG_TO_RAD;
-                final Vec3 right = new Vec3(-Mth.cos(yawRad), 0, -Mth.sin(yawRad));
-                final Vec3 up = right.cross(player.getLookAngle());
-                final double distance = Math
-                        .max(player.getEyePosition().distanceTo(target.getBoundingBox().getCenter()), 0.5);
-                final float movementYaw = (float) Math.toDegrees(movement.dot(right) / distance);
-                final float movementPitch = (float) -Math.toDegrees(movement.dot(up) / distance);
-                final Vec2 bladeMotion = cameraTracker.get().add(new Vec2(movementYaw, movementPitch));
-                if (!player.level().isClientSide)
-                    CriticalCombat.LOG.info("blade speed: {} deg/tick", bladeMotion.length());
-                return player.getAttackStrengthScale(0.5f) > 0.9f
-                        && !player.hasEffect(MobEffects.BLINDNESS)
-                        && !player.isPassenger()
-                        && target instanceof LivingEntity
-                        && bladeMotion.length() > CCConfig.BLADE_CRIT_SPEED.get();
+                return WeaponType.BASIC.shouldCrit(player, target);
             }
         },
 
