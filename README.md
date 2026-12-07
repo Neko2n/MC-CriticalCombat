@@ -77,9 +77,9 @@ Tasks
 - Add a "Black Shard" item, found rarely in nether fortress chests
 ~~- Add a "Dagger" item, crafted from putting a Black Shard on top of a Blaze Rod~~
 ~~- Create datagen system for item models, tags, recipes, etc.~~
-- Add a "Detonation" enchantment for the Dagger, which makes your attacks explode and deal 10x knockback at >= 0.9 heat (resets your heat to 0 on proc)
+- Add a "Combo" enchantment for the Dagger, which increases your heat gain per hit and increases the damage scaling received from heat. Exclusive with blitz.
 - Give the Dagger compatibility with sharpness, looting, unbreaking, smite, bane of arthropods, and fire aspect
-- Add a "Blitz" enchantment for the Dagger, which gives you a movement speed boost scaling with your heat. Exclusive with detonation.
+- Add a "Blitz" enchantment for the Dagger, which gives you a movement speed and swing speed boost scaling with your heat. Exclusive with combo.
 
 ### Feature 4 - Two-handed Items
 
