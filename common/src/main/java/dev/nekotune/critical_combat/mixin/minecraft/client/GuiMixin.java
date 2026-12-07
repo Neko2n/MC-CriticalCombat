@@ -38,4 +38,20 @@ public abstract class GuiMixin implements ClassExtensionMixin<CCGui_> {
         this.critical_combat$getExtension().crosshair.render(guiGraphics, deltaTracker);
         ci.cancel();
     }
+
+    // @Inject(method = "renderSlot", at = @At("HEAD"), cancellable = true)
+    // private void critical_combat$hookRenderSlotPre(final GuiGraphics guiGraphics, final int x, final int y,
+    //         final DeltaTracker deltaTracker, final Player player, final ItemStack stack, final int seed,
+    //         final CallbackInfo ci) {
+    //     this.critical_combat$getExtension().renderSlotPre(guiGraphics, x, y,
+    //             deltaTracker, player, stack, seed, ci);
+    // }
+
+    // @Inject(method = "renderSlot", at = @At("RETURN"))
+    // private void critical_combat$hookRenderSlotPost(final GuiGraphics guiGraphics, final int x, final int y,
+    //         final DeltaTracker deltaTracker, final Player player, final ItemStack stack, final int seed,
+    //         final CallbackInfo ci) {
+    //     this.critical_combat$getExtension().renderSlotPost(guiGraphics, x, y,
+    //             deltaTracker, player, stack, seed);
+    // }
 }

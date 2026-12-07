@@ -14,8 +14,7 @@ import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.client.MinecraftMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.shared.PlayerMixin;
 import dev.nekotune.critical_combat.shared.SwingEffect;
-import dev.nekotune.critical_combat.shared.WeaponTypes;
-import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
+import dev.nekotune.critical_combat.shared.WeaponType;
 import dev.nekotune.critical_combat.util.Effect;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponents;
@@ -89,6 +88,21 @@ public final class CCPlayer_ {
     }
 
     /**
+     * @return False if the offhand should be unusable, true normally.
+     */
+    public boolean isOffhandEnabled() {
+        final ItemStack mainHandItem = this.player.getMainHandItem();
+        if (!mainHandItem.isEmpty()
+                && CCItemStack_.get(mainHandItem).isTwoHanded())
+            return false;
+        final ItemStack offHandItem = this.player.getInventory().offhand.get(0);
+        if (!offHandItem.isEmpty()
+                && CCItemStack_.get(offHandItem).isTwoHanded())
+            return false;
+        return true;
+    }
+
+    /**
      * @see PlayerMixin#critical_combat$hookTick
      */
     public void tick(final CallbackInfo ci) {
@@ -106,7 +120,7 @@ public final class CCPlayer_ {
         if (this.player.isBlocking()) {
             final @Nullable ItemStack blockingItem = this.blockingTracker.lastBlockItem;
             final @Nullable WeaponType heldWeaponType = blockingItem != null
-                    ? WeaponTypes.get(blockingItem.getItem())
+                    ? CCItem_.get(blockingItem.getItem()).getWeaponType()
                     : null;
             final float blockingTimerSeconds = heldWeaponType == WeaponType.BLADE
                     ? CCConfig.BLADE_BLOCK_TIMER.get().floatValue()
@@ -133,7 +147,8 @@ public final class CCPlayer_ {
                 && !target.skipAttackInteraction(this.player);
         if (canAttack) {
             if (target instanceof LivingEntity) {
-                final @Nullable WeaponType heldWeaponType = WeaponTypes.get(this.player.getWeaponItem().getItem());
+                final CCItem_ ccitem = CCItem_.get(this.player.getWeaponItem().getItem());
+                final @Nullable WeaponType heldWeaponType = ccitem.getWeaponType();
                 if (heldWeaponType != null) {
 
                     // Accrue heat when attacking mobs with LIGHT-weapons
@@ -183,7 +198,8 @@ public final class CCPlayer_ {
      */
     public void swing(final boolean isMining, final CallbackInfoReturnable<Boolean> cir) {
         final ItemStack heldItem = this.player.getMainHandItem();
-        final @Nullable WeaponType heldWeaponType = WeaponTypes.get(heldItem.getItem());
+        final CCItem_ ccitem = CCItem_.get(heldItem.getItem());
+        final @Nullable WeaponType heldWeaponType = ccitem.getWeaponType();
         if (heldWeaponType != null && !isMining) {
             if (this.swingFXCooldownTicks == 0) {
                 final Level level = this.player.level();
@@ -226,7 +242,8 @@ public final class CCPlayer_ {
         if (blockingItem == null)
             return;
 
-        final @Nullable WeaponType weaponType = WeaponTypes.get(blockingItem.getItem());
+        final CCItem_ ccitem = CCItem_.get(blockingItem.getItem());
+        final @Nullable WeaponType weaponType = ccitem.getWeaponType();
         if (weaponType == WeaponType.BLADE) {
             if (!this.player.level().isClientSide) {
                 this.player.awardStat(Stats.ITEM_USED.get(blockingItem.getItem()));
@@ -250,6 +267,13 @@ public final class CCPlayer_ {
             }
             ci.cancel();
         }
+    }
+
+    /** @see PlayerMixin#critical_combat$hookGetItemBySlot */
+    public void getItemBySlot(final EquipmentSlot slot,
+            final CallbackInfoReturnable<ItemStack> cir) {
+        if (slot == EquipmentSlot.OFFHAND && !this.isOffhandEnabled())
+            cir.setReturnValue(ItemStack.EMPTY);
     }
 
     /**

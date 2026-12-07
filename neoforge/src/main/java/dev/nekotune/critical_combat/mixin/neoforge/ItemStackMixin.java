@@ -4,8 +4,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.spongepowered.asm.mixin.Mixin;
 
-import dev.nekotune.critical_combat.shared.WeaponTypes;
-import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
+import dev.nekotune.critical_combat.shared.extensions.CCItem_;
+import dev.nekotune.critical_combat.shared.WeaponType;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
@@ -21,6 +21,6 @@ public abstract class ItemStackMixin implements IItemStackExtension {
         if (self.getItem().canPerformAction(self, itemAbility))
             return true;
         return itemAbility == ItemAbilities.SHIELD_BLOCK
-                && WeaponTypes.get(self.getItem()) == WeaponType.BLADE;
+                && CCItem_.get(self.getItem()).getWeaponType() == WeaponType.BLADE;
     }
 }

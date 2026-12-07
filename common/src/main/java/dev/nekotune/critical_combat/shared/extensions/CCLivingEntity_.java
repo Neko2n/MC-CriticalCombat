@@ -9,8 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.shared.LivingEntityMixin;
-import dev.nekotune.critical_combat.shared.WeaponTypes;
-import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
+import dev.nekotune.critical_combat.shared.WeaponType;
 import dev.nekotune.critical_combat.shared.registry.CCSoundEvents;
 import net.minecraft.SharedConstants;
 import net.minecraft.sounds.SoundEvents;
@@ -50,6 +49,16 @@ public final class CCLivingEntity_ {
         this.entity = entity;
     }
 
+    // /** @see LivingEntityMixin#critical_combat$hookTick */
+    // public void tick(final CallbackInfo ci) {
+    //     if (this.entity.isUsingItem()
+    //             && this.entity.getUsedItemHand() == InteractionHand.OFF_HAND
+    //             && this.entity instanceof final Player player
+    //             && !CCPlayer_.get(player).isOffhandEnabled()) {
+    //         this.entity.stopUsingItem();
+    //     }
+    // }
+
     /**
      * @see LivingEntityMixin#critical_combat$hookGetKnockback
      */
@@ -58,7 +67,8 @@ public final class CCLivingEntity_ {
 
         // Scale the knockback of LIGHT-type weapons with the player's heat
         if (attacker instanceof final Player player) {
-            final @Nullable WeaponType heldWeaponType = WeaponTypes.get(player.getWeaponItem().getItem());
+            final CCItem_ ccitem = CCItem_.get(player.getWeaponItem().getItem());
+            final @Nullable WeaponType heldWeaponType = ccitem.getWeaponType();
             if (heldWeaponType == WeaponType.LIGHT) {
                 final CCPlayer_ ccplayer = CCPlayer_.get(player);
                 final float maxKbModifier = heldWeaponType.shouldCrit(player, this.entity) ? 1.5f : 1f;
@@ -77,7 +87,8 @@ public final class CCLivingEntity_ {
         if (source.getEntity() instanceof final Player player) {
             final @Nullable ItemStack weaponItem = source.getWeaponItem();
             if (weaponItem != null) {
-                final @Nullable WeaponType heldWeaponType = WeaponTypes.get(weaponItem.getItem());
+                final CCItem_ ccitem = CCItem_.get(weaponItem.getItem());
+                final @Nullable WeaponType heldWeaponType = ccitem.getWeaponType();
                 if (heldWeaponType == WeaponType.LIGHT) {
                     final CCPlayer_ ccplayer = CCPlayer_.get(player);
                     final float minDmgScale = CCConfig.HEAT_DAMAGE_SCALE.get().floatValue();
@@ -98,7 +109,8 @@ public final class CCLivingEntity_ {
         if (cir.getReturnValue() && this.entity.invulnerableTime == 20) {
             final @Nullable ItemStack usedWeaponItem = source.getWeaponItem();
             if (usedWeaponItem != null) {
-                final @Nullable WeaponType usedWeaponType = WeaponTypes.get(usedWeaponItem.getItem());
+                final CCItem_ ccitem = CCItem_.get(usedWeaponItem.getItem());
+                final @Nullable WeaponType usedWeaponType = ccitem.getWeaponType();
                 if (usedWeaponType == WeaponType.LIGHT) {
                     final double attackSpeed;
                     if (source.getEntity() instanceof final LivingEntity attacker) {
@@ -120,11 +132,12 @@ public final class CCLivingEntity_ {
         ItemStack stack = this.entity.getUseItem();
         if (stack.isEmpty())
             stack = this.entity.getMainHandItem();
+        final CCItem_ ccitem = CCItem_.get(stack.getItem());
         switch (id) {
             case EntityEvent.ATTACK_BLOCKED:
 
                 // Blocking with a blade plays a unique sound
-                if (WeaponTypes.get(stack.getItem()) == WeaponType.BLADE) {
+                if (ccitem.getWeaponType() == WeaponType.BLADE) {
                     this.entity.playSound(CCSoundEvents.BLADE_BLOCK.get(), 0.5f,
                             0.8f + this.entity.level().getRandom().nextFloat() * 0.4f);
 
@@ -134,7 +147,7 @@ public final class CCLivingEntity_ {
             case EntityEvent.SHIELD_DISABLED:
 
                 // Blades play unique sounds when their block is disabled
-                if (WeaponTypes.get(stack.getItem()) == WeaponType.BLADE) {
+                if (ccitem.getWeaponType() == WeaponType.BLADE) {
                     this.entity.playSound(SoundEvents.ITEM_BREAK, 0.8f,
                             0.8f + this.entity.level().getRandom().nextFloat() * 0.4f);
                     ci.cancel();
@@ -153,7 +166,7 @@ public final class CCLivingEntity_ {
         // their attack speed
         if (this.entity instanceof final Player player) {
             final int scaled = Math.max(1, Math.round(player.getCurrentItemAttackStrengthDelay()));
-            if (WeaponTypes.get(stack.getItem()) == WeaponType.POLEARM) {
+            if (CCItem_.get(stack.getItem()).getWeaponType() == WeaponType.POLEARM) {
                 return scaled;
             }
         }
@@ -199,7 +212,8 @@ public final class CCLivingEntity_ {
                 final CCPlayer_ ccplayer = CCPlayer_.get(player);
 
                 // Apply the damage to your block strength
-                final float damageMod = WeaponTypes.get(blockingItem.getItem()) == WeaponType.BLADE
+                final CCItem_ ccitem = CCItem_.get(blockingItem.getItem());
+                final float damageMod = ccitem.getWeaponType() == WeaponType.BLADE
                         ? 0.1f
                         : 0.05f;
                 final float bs = ccplayer.blockingTracker.getBlockingStrength() - (amount * damageMod);
@@ -214,8 +228,9 @@ public final class CCLivingEntity_ {
         final ItemStack blockingItem = this.entity.getUseItem();
 
         // Explosions disable blocking for blades
+        final CCItem_ ccitem = CCItem_.get(blockingItem.getItem());
         if (source.is(DamageTypeTags.IS_EXPLOSION)
-                && WeaponTypes.get(blockingItem.getItem()) == WeaponType.BLADE
+                && ccitem.getWeaponType() == WeaponType.BLADE
                 && !CCConfig.BLADES_BLOCK_EXPLOSIONS.get())
             return true;
 
@@ -228,12 +243,22 @@ public final class CCLivingEntity_ {
                 return true;
 
             // Heavy weapons disable blocking
-            if (WeaponTypes.get(weapon.getItem()) == WeaponType.HEAVY
+            if (ccitem.getWeaponType() == WeaponType.HEAVY
                     && (CCConfig.HEAVY_ALWAYS_DISABLES_BLOCK.get()
-                    || true)) // TODO check if attack was charged
+                            || true)) // TODO check if attack was charged
                 return true;
         }
 
         return false;
     }
+
+    // /** @see LivingEntityMixin#critical_combat$hookStartUsingItem */
+    // public void startUsingItem(final InteractionHand hand, final CallbackInfo ci) {
+    //     if (hand == InteractionHand.OFF_HAND
+    //             && this.entity instanceof final Player player) {
+    //         final CCPlayer_ ccplayer = CCPlayer_.get(player);
+    //         if (!ccplayer.isOffhandEnabled())
+    //             ci.cancel();
+    //     }
+    // }
 }

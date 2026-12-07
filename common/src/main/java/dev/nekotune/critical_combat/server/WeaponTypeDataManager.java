@@ -22,9 +22,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.platform.Platform;
-import dev.nekotune.critical_combat.shared.WeaponTypes;
-import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
+import dev.nekotune.critical_combat.shared.WeaponType;
 import dev.nekotune.critical_combat.shared.definition.DaggerItem;
+import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -164,7 +164,7 @@ public final class WeaponTypeDataManager extends SimplePreparableReloadListener<
             final ProfilerFiller profiler) {
         final HashMap<Item, WeaponType> mappings = new HashMap<>(defaultMappings());
         mappings.putAll(prepared);
-        WeaponTypes.setMappings(mappings);
+        CCItem_.setMappings(mappings);
     }
 
     /**

@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import dev.nekotune.critical_combat.shared.WeaponTypes;
-import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
+import dev.nekotune.critical_combat.shared.WeaponType;
+import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 
@@ -34,7 +34,7 @@ public abstract class MeleeAttackGoalMixin {
      */
     @Inject(method = "resetAttackCooldown", at = @At("TAIL"))
     private void critical_combat$fasterLightWeaponAttacks(final CallbackInfo ci) {
-        if (WeaponTypes.get(this.mob.getWeaponItem().getItem()) == WeaponType.LIGHT) {
+        if (CCItem_.get(this.mob.getWeaponItem().getItem()).getWeaponType() == WeaponType.LIGHT) {
             this.ticksUntilNextAttack /= LIGHT_WEAPON_COOLDOWN_DIVISOR;
         }
     }
@@ -46,7 +46,7 @@ public abstract class MeleeAttackGoalMixin {
      */
     @Inject(method = "getAttackInterval", at = @At("RETURN"))
     private void critical_combat$fasterLightWeaponAttacks(final CallbackInfoReturnable<Integer> cir) {
-        if (WeaponTypes.get(this.mob.getWeaponItem().getItem()) == WeaponType.LIGHT) {
+        if (CCItem_.get(this.mob.getWeaponItem().getItem()).getWeaponType() == WeaponType.LIGHT) {
             cir.setReturnValue(Math.round(cir.getReturnValue() / LIGHT_WEAPON_COOLDOWN_DIVISOR));
         }
     }

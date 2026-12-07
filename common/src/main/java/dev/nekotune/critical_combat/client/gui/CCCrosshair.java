@@ -12,9 +12,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 
 import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.mixin.minecraft.client.GuiAccessor;
-import dev.nekotune.critical_combat.shared.WeaponTypes;
-import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
+import dev.nekotune.critical_combat.shared.WeaponType;
 import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
+import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Camera;
@@ -149,7 +149,8 @@ public class CCCrosshair {
         final float deltaTime = deltaTracker.getRealtimeDeltaTicks() / SharedConstants.TICKS_PER_SECOND;
         final CCPlayer_ ccplayer = CCPlayer_.get(localPlayer);
         final float attackStrengthScale = localPlayer.getAttackStrengthScale(0.0F);
-        final @Nullable WeaponType heldWeaponType = WeaponTypes.get(localPlayer.getWeaponItem().getItem());
+        final CCItem_ ccitem = CCItem_.get(localPlayer.getWeaponItem().getItem());
+        final @Nullable WeaponType heldWeaponType = ccitem.getWeaponType();
         final boolean holdingLightWeapon = heldWeaponType == WeaponType.LIGHT;
 
         // LIGHT-type flash feedback

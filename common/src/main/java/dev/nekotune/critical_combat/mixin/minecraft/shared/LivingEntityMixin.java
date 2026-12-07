@@ -28,6 +28,11 @@ public abstract class LivingEntityMixin implements ClassExtensionMixin<CCLivingE
         return this.critical_combat$livingEntityExtension;
     }
 
+    // @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
+    // private void critical_combat$hookTick(final CallbackInfo ci) {
+    //     this.critical_combat$livingEntityExtension.tick(ci);
+    // }
+
     @Inject(method = "getKnockback", at = @At("RETURN"), cancellable = true)
     private void critical_combat$hookGetKnockback(final Entity attacker, final DamageSource damageSource,
             final CallbackInfoReturnable<Float> cir) {
@@ -65,4 +70,10 @@ public abstract class LivingEntityMixin implements ClassExtensionMixin<CCLivingE
             final CallbackInfoReturnable<Boolean> cir) {
         this.critical_combat$livingEntityExtension.blockedDamage(source, amount);
     }
+
+    // @Inject(method = "startUsingItem", at = @At(value = "HEAD"), cancellable = true)
+    // private void critical_combat$hookStartUsingItem(final InteractionHand hand,
+    //         final CallbackInfo ci) {
+    //     this.critical_combat$livingEntityExtension.startUsingItem(hand, ci);
+    // }
 }

@@ -8,66 +8,43 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import dev.nekotune.critical_combat.CCConfig;
-import dev.nekotune.critical_combat.shared.WeaponTypes;
-import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
-import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
-import net.minecraft.SharedConstants;
+import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
+import dev.nekotune.critical_combat.shared.extensions.CCItemStack_;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 @Mixin(value = ItemStack.class)
-public abstract class ItemStackMixin {
+public abstract class ItemStackMixin implements ClassExtensionMixin<CCItemStack_> {
+
+    @Unique
+    private final CCItemStack_ critical_combat$itemStackExtension = new CCItemStack_((ItemStack) (Object) this);
+
+    @Override
+    public CCItemStack_ critical_combat$getExtension() {
+        return this.critical_combat$itemStackExtension;
+    }
 
     @Unique
     private @Nullable Player critical_combat$postHurtAttacker = null;
 
-    /**
-     * Add marker for the callstack being within {@link ItemStack#postHurtEnemy}
-     */
     @Inject(method = "postHurtEnemy", at = @At("HEAD"))
     private void critical_combat$markAttackerForCombatWearCooldown(final LivingEntity target,
             final Player attacker, final CallbackInfo ci) {
         critical_combat$postHurtAttacker = attacker;
     }
 
-    /**
-     * Remove marker for the callstack being within {@link ItemStack#postHurtEnemy}
-     */
     @Inject(method = "postHurtEnemy", at = @At("TAIL"))
     private void critical_combat$setCombatWearCooldown(final LivingEntity target,
             final Player attacker, final CallbackInfo ci) {
         critical_combat$postHurtAttacker = null;
     }
 
-    /**
-     * Cancel durability loss if called within {@link ItemStack#postHurtEnemy}
-     * and combat wear is on cooldown.
-     */
     @Inject(method = "hurtAndBreak(ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)V", at = @At("HEAD"), cancellable = true)
-    private void critical_combat$applyCombatWearCooldown(final int damage, final LivingEntity entity,
+    private void critical_combat$hookHurtAndBreak(final int damage, final LivingEntity entity,
             final EquipmentSlot slot, final CallbackInfo ci) {
-        final ItemStack stack = (ItemStack) (Object) this;
-        final @Nullable Player attacker = this.critical_combat$postHurtAttacker;
-        if (attacker != null && damage > 0 && stack.isDamageableItem()) {
-            final CCPlayer_ ext = CCPlayer_.get(attacker);
-            if (ext.shouldApplyCombatWear()) {
-                final double baseCooldownSecs = CCConfig.COMBAT_WEAR_COOLDOWN.get();
-                final double attackSpeed = attacker.getAttributeValue(Attributes.ATTACK_SPEED);
-                double cooldownSecs = baseCooldownSecs / 2D;
-                cooldownSecs = Math.min(baseCooldownSecs, cooldownSecs * attackSpeed);
-                int cooldownTicks = (int) Math.round(SharedConstants.TICKS_PER_SECOND * cooldownSecs);
-                final @Nullable WeaponType weaponType = WeaponTypes.get(stack.getItem());
-                if (weaponType != WeaponType.LIGHT) {
-                    cooldownTicks /= 2;
-                }
-                ext.setCombatWearCooldown(cooldownTicks);
-            } else {
-                ci.cancel();
-            }
-        }
+        this.critical_combat$itemStackExtension.hurtAndBreak(damage, entity, slot,
+                this.critical_combat$postHurtAttacker, ci);
     }
 }

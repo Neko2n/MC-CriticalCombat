@@ -6,8 +6,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import dev.nekotune.critical_combat.CCConfig;
-import dev.nekotune.critical_combat.shared.WeaponTypes;
-import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
+import dev.nekotune.critical_combat.shared.WeaponType;
+import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import dev.nekotune.critical_combat.shared.registry.tags.CCItemTags;
 import dev.nekotune.critical_combat.util.Ease;
 import net.minecraft.util.Mth;
@@ -26,7 +26,8 @@ public interface FirstPersonSwingAnimations {
     public static @Nullable FirstPersonSwingAnimation get(final ItemLike item) {
         final boolean scoops = CCConfig.TOGGLE_SCOOP_ANIMATION.get()
                 && item.asItem().getDefaultInstance().is(CCItemTags.UPWARDS_KNOCKBACK);
-        final @Nullable WeaponType heldWeaponType = WeaponTypes.get(item);
+        final CCItem_ ccitem = CCItem_.get(item);
+        final @Nullable WeaponType heldWeaponType = ccitem.getWeaponType();
         if (heldWeaponType != null) {
             return switch (heldWeaponType) {
                 case BLADE -> FirstPersonSwingAnimations.SLASH;

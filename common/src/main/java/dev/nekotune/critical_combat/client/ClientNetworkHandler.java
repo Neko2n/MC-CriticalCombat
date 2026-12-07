@@ -5,8 +5,8 @@ import javax.annotation.Nullable;
 import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.shared.SwingEffect.SwingFXBroadcastPayload;
-import dev.nekotune.critical_combat.shared.WeaponTypes;
-import dev.nekotune.critical_combat.shared.WeaponTypes.MappingsBroadcastPayload;
+import dev.nekotune.critical_combat.shared.extensions.CCItem_;
+import dev.nekotune.critical_combat.shared.extensions.CCItem_.MappingsBroadcastPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
@@ -22,7 +22,7 @@ public interface ClientNetworkHandler {
 
     private static void handleMappingsBroadcastPayload(final MappingsBroadcastPayload payload) {
         CriticalCombat.LOG.debug("Received WeaponType mappings payload: {}", payload.mappings());
-        WeaponTypes.setMappings(payload.mappings());
+        CCItem_.setMappings(payload.mappings());
     }
 
     private static void handleSwingFXBroadcastPayload(final SwingFXBroadcastPayload payload) {

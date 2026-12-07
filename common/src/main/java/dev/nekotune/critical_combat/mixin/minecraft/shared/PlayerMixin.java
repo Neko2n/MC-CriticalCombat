@@ -14,9 +14,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
-import dev.nekotune.critical_combat.shared.WeaponTypes;
-import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
+import dev.nekotune.critical_combat.shared.WeaponType;
 import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
+import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import dev.nekotune.critical_combat.shared.extensions.CCPlayer_.SynchedData;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -24,7 +24,9 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 @Mixin(value = Player.class)
 public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
@@ -67,7 +69,7 @@ public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
     @Inject(method = "getCurrentItemAttackStrengthDelay", at = @At("HEAD"), cancellable = true)
     public void critical_combat$removeAttackCDForLightWeapons(final CallbackInfoReturnable<Float> cir) {
         final Player player = (Player) (Object) this;
-        if (player.isHolding(stack -> WeaponTypes.get(stack.getItem()) == WeaponType.LIGHT)
+        if (player.isHolding(stack -> CCItem_.get(stack.getItem()).getWeaponType() == WeaponType.LIGHT)
                 && CCConfig.LIGHT_REMOVE_ATTACK_COOLDOWN.get()) {
             cir.setReturnValue(Float.MIN_NORMAL);
         }
@@ -76,7 +78,8 @@ public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
     @ModifyVariable(method = "attack", ordinal = 2, at = @At(value = "STORE", ordinal = 0))
     private boolean critical_combat$changeCritCriteria(final boolean defaultCriteria, final Entity target) {
         final Player player = (Player) (Object) this;
-        final @Nullable WeaponType weaponType = WeaponTypes.get(player.getWeaponItem().getItem());
+        final CCItem_ ccitem = CCItem_.get(player.getWeaponItem().getItem());
+        final @Nullable WeaponType weaponType = ccitem.getWeaponType();
         if (weaponType == null)
             return false; // Non-weapons can no longer crit
         return weaponType.shouldCrit(player, target);
@@ -91,5 +94,11 @@ public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
     private void critical_combat$hookHurtCurrentlyUsedShield(final float damageAmount,
             final CallbackInfo ci) {
         this.critical_combat$playerExtension.hurtCurrentlyUsedShield(damageAmount, ci);
+    }
+
+    @Inject(method = "getItemBySlot", at = @At("HEAD"), cancellable = true)
+    private void critical_combat$hookGetItemBySlot(final EquipmentSlot slot,
+            final CallbackInfoReturnable<ItemStack> cir) {
+        this.critical_combat$playerExtension.getItemBySlot(slot, cir);
     }
 }

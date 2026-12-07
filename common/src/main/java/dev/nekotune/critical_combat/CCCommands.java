@@ -6,8 +6,8 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
-import dev.nekotune.critical_combat.shared.WeaponTypes;
-import dev.nekotune.critical_combat.shared.WeaponTypes.WeaponType;
+import dev.nekotune.critical_combat.shared.WeaponType;
+import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -21,7 +21,8 @@ public final class CCCommands {
         public int run(final CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
             final CommandSourceStack source = context.getSource();
             final ServerPlayer player = source.getPlayerOrException();
-            final WeaponType type = WeaponTypes.get(player.getMainHandItem().getItem());
+            final CCItem_ ccitem = CCItem_.get(player.getMainHandItem().getItem());
+            final WeaponType type = ccitem.getWeaponType();
             source.sendSuccess(() -> Component.literal("Held weapon type: " + type), false);
             return Command.SINGLE_SUCCESS;
         }

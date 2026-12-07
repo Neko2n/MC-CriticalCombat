@@ -1,0 +1,166 @@
+package dev.nekotune.critical_combat.shared;
+
+import java.util.Locale;
+import javax.annotation.Nullable;
+import javax.annotation.ParametersAreNonnullByDefault;
+
+import com.mojang.serialization.Codec;
+
+import dev.nekotune.critical_combat.shared.extensions.CCItem_;
+import dev.nekotune.critical_combat.shared.registry.CCSoundEvents;
+import dev.nekotune.critical_combat.util.Effect;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ByIdMap;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ItemLike;
+
+/**
+ * Enums for weapon types. Handle WeaponType-dependent logic.
+ *
+ * @see CCItem_
+ */
+@ParametersAreNonnullByDefault
+public enum WeaponType implements StringRepresentable {
+
+    /**
+     * Weapons that behave as default vanilla weapons.
+     * Crits when falling.
+     */
+    BASIC(new WeaponEffects(SwingEffect.BASIC, null)) {
+
+        @Override
+        public boolean shouldCrit(final Player player, final Entity target) {
+            return player.getAttackStrengthScale(0.5f) > 0.9f
+                    && player.fallDistance > 0.0f
+                    && !player.onGround()
+                    && !player.onClimbable()
+                    && !player.isInWater()
+                    && !player.hasEffect(MobEffects.BLINDNESS)
+                    && !player.isPassenger()
+                    && target instanceof LivingEntity;
+            // Dropped the "cannot be sprinting" rule
+        }
+    },
+
+    /**
+     * Weapons that require charging up to swing and mine.
+     * Deals knockback scaling with your charge level. You can deal increased
+     * knockback by charging up past 100%.
+     * Crits when charged to 200%.
+     * Beyond 100% charge, deals damage in an area in front of you instead of just
+     * with a raycast.
+     * Typically for hammer-like weapons.
+     */
+    HEAVY(new WeaponEffects(null, null)) {
+
+        @Override
+        public boolean shouldCrit(final Player player, final Entity target) {
+            return false; // TODO heavy weapon crit logic
+        }
+    },
+
+    /**
+     * Weapons that behave like 1.8, with no attack cooldown.
+     * Crits when up-close.
+     * Typically for knives.
+     */
+    LIGHT(new WeaponEffects(SwingEffect.LIGHT, null)) { // TODO cut sound for light weapons
+
+        @Override
+        public boolean shouldCrit(final Player player, final Entity target) {
+            final @Nullable AttributeInstance interactRange = player
+                    .getAttribute(Attributes.ENTITY_INTERACTION_RANGE);
+            if (interactRange == null)
+                return false;
+            final double range = interactRange.getValue() / 2.0;
+            final double dist = target.getBoundingBox().distanceToSqr(player.getEyePosition());
+            return !player.hasEffect(MobEffects.BLINDNESS)
+                    && !player.isPassenger()
+                    && target instanceof LivingEntity
+                    && dist <= range * range;
+        }
+    },
+
+    /**
+     * Weapons that can parry projectiles with right-click, and do innate sweeping
+     * damage.
+     * Crits when the player's camera is moving fast.
+     * Typically for swords.
+     */
+    BLADE(new WeaponEffects(SwingEffect.BLADE, null)) { // TODO cut sound for blades
+
+        @Override
+        public boolean shouldCrit(final Player player, final Entity target) {
+            return WeaponType.BASIC.shouldCrit(player, target);
+        }
+    },
+
+    /**
+     * Weapons that can be thrown with right-click.
+     * Crits when the player is sprinting.
+     * Typically for spear-like weapons.
+     */
+    POLEARM(new WeaponEffects(SwingEffect.POLEARM,
+            new Effect<>(
+                    null,
+                    new Effect.Sound(CCSoundEvents.POLEARM_HIT, 1f, 1f, 0.1f)))) {
+
+        private static final float MIN_JOUST_SPEED = 0.2f; // Slowest horse is 0.24f
+
+        @Override
+        public boolean shouldCrit(final Player player, final Entity target) {
+            final boolean canJoust = player.getKnownMovement().length() >= MIN_JOUST_SPEED;
+            if (player.isPassenger() && !canJoust)
+                return false; // Cannot crit while riding a mount unless moving fast
+            return player.getAttackStrengthScale(0.5f) > 0.9f && !player.onClimbable() && !player.isInWater()
+                    && !player.hasEffect(MobEffects.BLINDNESS) && target instanceof LivingEntity
+                    && (player.isSprinting() || player.isPassenger());
+        }
+    };
+
+    public static final Codec<WeaponType> CODEC = StringRepresentable.fromEnum(WeaponType::values);
+
+    public static final StreamCodec<ByteBuf, WeaponType> STREAM_CODEC = ByteBufCodecs.idMapper(
+            ByIdMap.continuous(WeaponType::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO),
+            WeaponType::ordinal);
+
+    public final WeaponEffects effects;
+
+    private WeaponType(final WeaponEffects effects) {
+        this.effects = effects;
+    }
+
+    /**
+     * Handles logic for if the player should critically hit this frame.
+     *
+     * @param player The player, assumed to be holding an item of this type
+     * @param target The target entity being attacked
+     * @return True if the player should crit this frame; false otherwise
+     */
+    public abstract boolean shouldCrit(final Player player, final Entity target);
+
+    /**
+     * @return True if the given item is mapped to this WeaponType, false otherwise.
+     */
+    public boolean contains(final ItemLike item) {
+        return CCItem_.get(item).getWeaponType() == this;
+    }
+
+    @Override
+    public String getSerializedName() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    public static record WeaponEffects(
+            @Nullable SwingEffect swing,
+            @Nullable Effect<?> hit) {
+    }
+}

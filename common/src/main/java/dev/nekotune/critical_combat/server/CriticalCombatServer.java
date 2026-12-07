@@ -3,7 +3,7 @@ package dev.nekotune.critical_combat.server;
 import java.util.Set;
 
 import dev.nekotune.critical_combat.platform.Platform;
-import dev.nekotune.critical_combat.shared.WeaponTypes;
+import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 
 public interface CriticalCombatServer {
 
@@ -14,7 +14,7 @@ public interface CriticalCombatServer {
 
         // Hook up server-to-client replication of weapon type mappings
         Platform.get().events().onDatapackSyncEvent().subscribe(payload -> {
-            WeaponTypes.syncToClient(payload.player());
+            CCItem_.syncToClient(payload.player());
         });
 
         Platform.get().events().onRegisterReloadListenersEvent().subscribe(payload -> {
