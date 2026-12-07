@@ -160,12 +160,16 @@ Tasks
 - Unique first-person animation for swinging LIGHT-type items (slashes instead of smacking downward, and alternates directions if done in rapid succession)
 - Unique third-person animation for swinging LIGHT-type items (slashes instead of smacking downward, and alternates directions if done in rapid succession)
 - Unique first-person animation for holding BLADE-type items (tilted sideways)
-- Unique first-person animation for swinging BLADE-type items (slashes instead of smacking downward, and alternates directions if done in rapid succession)
+- ~~Unique first-person animation for swinging BLADE-type items (slashes instead of smacking downward, and alternates directions if done in rapid succession)~~
 - Unique third-person animation for swinging BLADE-type items (slashes instead of smacking downward, and alternates directions if done in rapid succession)
-- Unique first-person animation for swinging POLEARM-type items (stabs forward)
+- ~~Unique first-person animation for swinging POLEARM-type items (stabs forward)~~
 - Unique third-person animation for swinging POLEARM-type items (stabs forward)
 - Unique first-person animation for swinging two-handed POLEARM-type items (stabs forward)
 - Unique third-person animation for swinging two-handed POLEARM-type items (stabs forward)
+- Client config toggles for custom third-person animations
+- Client config toggles for custom first-person animations
+
+### Compatibility
 - Ensure compatibility with EMF/ETF
 - Ensure compatibility with Sodium
 - Ensure compatibility with Veil
@@ -173,8 +177,6 @@ Tasks
 - Ensure compatibility with the FirstPersonAnimations mod
 - Ensure compatibility with Create Aeronautics (Flywheel)
 - Document Hold My Items (HMI) and Punchy! as incompatible in the README
-- Client config toggle for custom two-handed animations
-- Client config toggles for custom weapon type animations
 
 ### Polish
 
