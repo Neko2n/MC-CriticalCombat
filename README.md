@@ -86,15 +86,12 @@ Tasks
 _Make certain items require two hands to hold, disabling your offhand._
 
 Tasks
-- Refactor the WeaponType enum into its own file
-- Change the WeaponTypes class which handles WeaponType mappings into a new ItemWeaponData class, which also contains a static helper method for detecting when an item is two-handed
-- Procedurally grant two-handed status to items below a config-driven attack speed
-- Manually grant two-handed status to items defined in a two_handed tag
-- Define the spear and the mace in the default two_handed tag file
-- Disable the ability to use your offhand slot while holding a two-handed item in your mainhand slot
-- Disable two-handed items from being able to be placed in the offhand slot, manually or through the F keybind
-- Render the offhand slot and its item in your HUD as slightly greyed-out and transparent
-- Quiver the offhand slot in your HUD slightly when attempting to put a two-handed item into it with the F keybind (only while it's visible)
+- ~~Refactor the WeaponType enum into its own file~~
+- ~~Change the WeaponTypes class which handles WeaponType mappings into a new ItemWeaponData class, which also contains a static helper method for detecting when an item is two-handed~~
+- ~~Procedurally grant two-handed status to items below a config-driven attack speed~~
+- ~~Manually grant two-handed status to items defined in a two_handed tag~~
+- ~~Define the spear and the mace in the default two_handed tag file~~
+- ~~Disable the ability to use your offhand slot while holding a two-handed item in your mainhand slot~~
 
 ### Feature 5 - Blade Weapons
 
@@ -132,7 +129,16 @@ _Make HEAVY-type items mine blocks when you smack them, leaving lasting cracks t
 Tasks [WIP]
 - Damage dealt to blocks with HEAVY-type items persists for longer and slowly wears off instead of immediately disappearing
 
-### Feature 8 - Animations
+### Feature 8 - Dual Wielding
+
+_Allow using weapons in both hands._
+
+Tasks [WIP]
+- Having two blades blocks with both at once, with halved block strength drain
+- Swinging while your mainhand weapon is above 50% strength but below 100% strength swings your offhand weapon, and vice-versa
+- Global config toggle for dual wielding
+
+### Feature 9 - Animations
 
 _Give weapons unique animations in the first and third person based on their class and two-handedness._
 
