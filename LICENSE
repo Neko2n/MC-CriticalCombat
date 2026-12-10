@@ -4,7 +4,8 @@ All Rights Reserved.
 
 This software, including its source code, compiled binaries, textures,
 models, sounds, and other assets (collectively, "the Mod"), is the property
-of the copyright holder. Except as expressly permitted below, no part of the
+of the copyright holder, except for the third-party assets listed in
+Section 4. Except as expressly permitted below, no part of the
 Mod may be copied, modified, distributed, sublicensed, or sold without prior
 written permission from the copyright holder.
 
@@ -45,6 +46,15 @@ The following permissions are granted:
 
    You may download, install, and use the Mod, and view and modify its source
    code for personal use.
+
+4. Third-Party Assets
+
+   The Mod's sound effects are sourced/derived from Pixabay (https://pixabay.com)
+   and used under the Pixabay Content License
+   (https://pixabay.com/service/license-summary/). They are not the property
+   of the copyright holder, are excluded from the terms above, and remain
+   subject to the Pixabay Content License. They may not be sold or
+   distributed on a standalone basis.
 
 Any use not expressly permitted above is reserved by the copyright holder.
 

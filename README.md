@@ -110,17 +110,17 @@ Tasks
 _Add a HEAVY classification for items that changes their attack/destroy functionality to be based on charging up and releasing._
 
 Tasks
-- When an item is marked as HEAVY, delay attack/destroy to mouseRelease
-- Make mouseDown begin charging, and stop charging on mouseRelease
-- Charge goes from 0% to 100% in the same time it would take for the item's attack cooldown to refill from empty
-- Scale attack knockback with charge level, mapping to charge level identically to how it maps to attack cooldown for regular items.
-- Charging goes over a "hump" at 50%, pausing for a moment and then continuing
+- ~~When an item is marked as HEAVY, delay attack/destroy to mouseRelease~~
+- ~~Make mouseDown begin charging, and stop charging on mouseRelease~~
+- ~~Charge goes from 0% to 100% in the same time it would take for the item's attack cooldown to refill from empty~~
+- ~~Charge goes from 100% to 200% slightly faster~~
+- ~~Scale attack knockback with charge level, mapping to charge level identically to how it maps to attack cooldown for regular items.~~
 - Being over 60% charge makes attacks spawn a vertical AoE, just like sweeping edge but without slash particles. The AoE gets wider horizontally as your charge increases.
 - Swinging plays a deep, low-pitched swoosh noise that's louder and lower-pitched the more you charged up and combines with another "juicier" sound above 60% charge
-- Restrict critting with heavy weapons to require 90% charge
+- ~~Restrict critting with heavy weapons to require 200% charge~~
 - Landing a crit with a heavy weapon plays a subtle "crunch" sound on top of the regular crit sound
-- Knockback is doubled when you crit
-- Swinging above 60% charge spawns an "arc" particle that follows the intended arc of your swing. Swinging above the crit threshold uses a chunkier, more intense arc particle.
+- ~~Knockback is doubled when you crit~~
+- Swinging spawns an "arc" particle that follows the intended arc of your swing. Swinging above the crit threshold uses a chunkier, more intense arc particle.
 
 ### Feature 7 - Heavy Mining
 
