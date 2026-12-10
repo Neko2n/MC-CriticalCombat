@@ -12,6 +12,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+
 import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.shared.WeaponType;
@@ -30,9 +32,10 @@ import net.minecraft.world.item.ItemStack;
 
 @Mixin(value = Player.class)
 public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
-    
-    @Unique 
+
+    @Unique
     private static final SynchedData critical_combat$synchedData = new SynchedData(
+            SynchedEntityData.defineId(Player.class, EntityDataSerializers.FLOAT),
             SynchedEntityData.defineId(Player.class, EntityDataSerializers.FLOAT),
             SynchedEntityData.defineId(Player.class, EntityDataSerializers.FLOAT));
 
@@ -100,5 +103,18 @@ public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
     private void critical_combat$hookGetItemBySlot(final EquipmentSlot slot,
             final CallbackInfoReturnable<ItemStack> cir) {
         this.critical_combat$playerExtension.getItemBySlot(slot, cir);
+    }
+
+    @ModifyExpressionValue(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAttackStrengthScale(F)F"))
+    private float critical_combat$ignoreCooldownForHeavy(final float original) {
+        return this.critical_combat$playerExtension.chargeTracker.canCharge()
+                ? 1f
+                : original;
+    }
+
+    @Inject(method = "attack", at = @At("RETURN"))
+    private void critical_combat$spendAttackCharge(final Entity target,
+            final CallbackInfo ci) {
+        this.critical_combat$playerExtension.chargeTracker.stopCharging();
     }
 }

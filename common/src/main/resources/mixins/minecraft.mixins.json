@@ -10,14 +10,17 @@
     "shared.MeleeAttackGoalMixin",
     "shared.ItemStackMixin",
     "shared.DiggerItemMixin",
-    "shared.ItemMixin"
+    "shared.ItemMixin",
+    "shared.MobEffectAttributeTemplateMixin"
   ],
   "client": [
     "client.MinecraftMixin",
     "client.GuiAccessor",
     "client.GuiMixin",
     "client.PlayerMixin",
-    "client.ItemInHandRendererMixin"
+    "client.ItemInHandRendererMixin",
+    "client.LocalPlayerMixin",
+    "client.AbstractClientPlayerMixin"
   ],
   "server": [],
   "injectors": {

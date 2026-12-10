@@ -7,6 +7,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import com.mojang.serialization.Codec;
 
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
+import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
 import dev.nekotune.critical_combat.shared.registry.CCSoundEvents;
 import dev.nekotune.critical_combat.util.Effect;
 import io.netty.buffer.ByteBuf;
@@ -59,11 +60,11 @@ public enum WeaponType implements StringRepresentable {
      * with a raycast.
      * Typically for hammer-like weapons.
      */
-    HEAVY(new WeaponEffects(null, null)) {
+    HEAVY(new WeaponEffects(SwingEffect.HEAVY, null)) {
 
         @Override
         public boolean shouldCrit(final Player player, final Entity target) {
-            return false; // TODO heavy weapon crit logic
+            return CCPlayer_.get(player).chargeTracker.shouldCrit();
         }
     },
 

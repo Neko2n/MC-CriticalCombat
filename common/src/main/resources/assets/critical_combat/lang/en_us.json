@@ -8,6 +8,8 @@
     "subtitles.critical_combat.blade_attack": "Sword slashes",
     "subtitles.critical_combat.basic_attack": "Weapon swings",
     "subtitles.critical_combat.blade_block": "Sword blocks",
+    "subtitles.critical_combat.heavy_charge_swing": "Attack charges",
+    "subtitles.critical_combat.heavy_charge_crit": "Attack overcharges",
 
     "critical_combat.configuration.title": "Critical Combat Configuration",
     "critical_combat.configuration.section.critical.combat.common.toml": "Common Settings",
@@ -74,5 +76,26 @@
     "config.critical_combat.toggle_scoop_animation.tooltip": "Should weapons which deal upwards knockback (shovels) have a \"scoop\" swinging animation.",
 
     "config.critical_combat.heavy_always_disables_block": "Heavy Weapons Always Disable Block",
-    "config.critical_combat.heavy_always_disables_block.tooltip": "Should heavy weapons always break past shields/blades, or should they require being charged."
+    "config.critical_combat.heavy_always_disables_block.tooltip": "Should heavy weapons always break past shields/blades, or should they require being charged.",
+
+    "config.critical_combat.heavy_knockback_scale": "Heavy Attack Knockback Scaling",
+    "config.critical_combat.heavy_knockback_scale.tooltip": "How much should knockback scale with the charge of a heavy weapon swing. 1 is no scaling, 2 is doubled knockback at maximum charge.",
+
+    "config.critical_combat.heavy_charge_slowdown": "Movement Speed While Charging Heavy Attacks",
+    "config.critical_combat.heavy_charge_slowdown.tooltip": "How much should charging a heavy weapon slow down your movement speed. 1 is no slowdown, 0 blocks all movement.",
+
+    "config.critical_combat.heavy_charge_sprint": "Can Sprint While Charging Heavy Attacks",
+    "config.critical_combat.heavy_charge_sprint.tooltip": "Should the player be able to sprint while charging up a heavy weapon swing.",
+
+    "config.critical_combat.heavy_charge_fov_strength": "Heavy Attack Charging FOV Modifier",
+    "config.critical_combat.heavy_charge_fov_strength.tooltip": "How much the player's FOV should zoom in while charging a heavy weapon swing. 0 = no zoom, 1 = full zoom.",
+
+    "config.critical_combat.heavy_charge_sounds": "Heavy Attack Charging Sound Cues Enabled",
+    "config.critical_combat.heavy_charge_sounds.tooltip": "Should sounds play when different stages of charge are reached while charging a heavy weapon swing.",
+
+    "config.critical_combat.weakness_overhaul": "Weakness Overhaul",
+    "config.critical_combat.weakness_overhaul.tooltip": "Whether the Weakness effect should reduce attack damage by a compounding percentage instead of by a flat amount. Ensures Weakness is applied to all weapon types fairly.",
+
+    "config.critical_combat.strength_overhaul": "Strength Overhaul",
+    "config.critical_combat.strength_overhaul.tooltip": "Whether the Strength effect should increase attack damage by a percentage instead of by a flat amount. Ensures Strength is applied to all weapon types fairly."
 }

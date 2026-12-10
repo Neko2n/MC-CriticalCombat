@@ -3,10 +3,14 @@ package dev.nekotune.critical_combat.client;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
+import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.client.definition.SlashParticle;
+import dev.nekotune.critical_combat.client.sounds.HeavyAttackChargeSounds;
+import dev.nekotune.critical_combat.mixin.minecraft.client.MinecraftMixin;
 import dev.nekotune.critical_combat.platform.client.ClientPlatform;
 import dev.nekotune.critical_combat.platform.client.ClientPlatformEvents.RegisterParticleProvidersEvent$Payload;
 import dev.nekotune.critical_combat.shared.registry.CCParticleTypes;
+import net.minecraft.client.Minecraft;
 
 public final class CriticalCombatClient {
 
@@ -26,6 +30,14 @@ public final class CriticalCombatClient {
                 .subscribe(CriticalCombatClient::registerParticleProviders);
 
         MOD_LOADED.complete(null);
+    }
+
+    /**
+     * @see MinecraftMixin#critical_combat$tickClient
+     */
+    public static void tick(final Minecraft minecraft) {
+        if (CCConfig.HEAVY_CHARGE_SOUNDS.get())
+            HeavyAttackChargeSounds.tick(minecraft);
     }
 
     private static void registerParticleProviders(final RegisterParticleProvidersEvent$Payload payload) {

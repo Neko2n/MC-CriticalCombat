@@ -51,29 +51,41 @@ public final class CCLivingEntity_ {
 
     // /** @see LivingEntityMixin#critical_combat$hookTick */
     // public void tick(final CallbackInfo ci) {
-    //     if (this.entity.isUsingItem()
-    //             && this.entity.getUsedItemHand() == InteractionHand.OFF_HAND
-    //             && this.entity instanceof final Player player
-    //             && !CCPlayer_.get(player).isOffhandEnabled()) {
-    //         this.entity.stopUsingItem();
-    //     }
+    // if (this.entity.isUsingItem()
+    // && this.entity.getUsedItemHand() == InteractionHand.OFF_HAND
+    // && this.entity instanceof final Player player
+    // && !CCPlayer_.get(player).isOffhandEnabled()) {
+    // this.entity.stopUsingItem();
+    // }
     // }
 
     /**
      * @see LivingEntityMixin#critical_combat$hookGetKnockback
      */
-    public void getKnockback(final Entity attacker, final DamageSource damageSource,
+    public void getKnockback(final Entity target, final DamageSource damageSource,
             final CallbackInfoReturnable<Float> cir) {
-
-        // Scale the knockback of LIGHT-type weapons with the player's heat
+        final Entity attacker = damageSource.getEntity();
         if (attacker instanceof final Player player) {
             final CCItem_ ccitem = CCItem_.get(player.getWeaponItem().getItem());
             final @Nullable WeaponType heldWeaponType = ccitem.getWeaponType();
+            final CCPlayer_ ccplayer = CCPlayer_.get(player);
+
+            // Scale the knockback of LIGHT-type weapons with the player's heat
             if (heldWeaponType == WeaponType.LIGHT) {
-                final CCPlayer_ ccplayer = CCPlayer_.get(player);
                 final float maxKbModifier = heldWeaponType.shouldCrit(player, this.entity) ? 1.5f : 1f;
                 final float kbModifier = Mth.map(ccplayer.getAttackHeat(), 0f, 1f, 0.5f, maxKbModifier);
                 cir.setReturnValue(cir.getReturnValue() * kbModifier);
+                return;
+            }
+
+            // Scale the knockback of HEAVY-type weapons with your attack charge
+            if (heldWeaponType == WeaponType.HEAVY) {
+                final float attackCharge = ccplayer.chargeTracker.getAttackCharge();
+                final float maxKbModifier = CCConfig.HEAVY_KNOCKBACK_SCALE.get().floatValue();
+                float kbModifier = Mth.map(Math.max(1f, attackCharge), 1f, 2f, 1f, maxKbModifier);
+                kbModifier *= WeaponType.HEAVY.shouldCrit(player, target) ? 2f : 1f;
+                cir.setReturnValue(cir.getReturnValue() * kbModifier);
+                return;
             }
         }
     }
@@ -243,22 +255,28 @@ public final class CCLivingEntity_ {
                 return true;
 
             // Heavy weapons disable blocking
-            if (ccitem.getWeaponType() == WeaponType.HEAVY
-                    && (CCConfig.HEAVY_ALWAYS_DISABLES_BLOCK.get()
-                            || true)) // TODO check if attack was charged
-                return true;
+            if (CCItem_.get(weapon.getItem()).getWeaponType() == WeaponType.HEAVY) {
+                if (attacker instanceof final Player player) {
+                    if (CCConfig.HEAVY_ALWAYS_DISABLES_BLOCK.get()
+                            || WeaponType.HEAVY.shouldCrit(player, attacker))
+                        return true;
+                } else {
+                    return true;
+                }
+            }
         }
 
         return false;
     }
 
     // /** @see LivingEntityMixin#critical_combat$hookStartUsingItem */
-    // public void startUsingItem(final InteractionHand hand, final CallbackInfo ci) {
-    //     if (hand == InteractionHand.OFF_HAND
-    //             && this.entity instanceof final Player player) {
-    //         final CCPlayer_ ccplayer = CCPlayer_.get(player);
-    //         if (!ccplayer.isOffhandEnabled())
-    //             ci.cancel();
-    //     }
+    // public void startUsingItem(final InteractionHand hand, final CallbackInfo ci)
+    // {
+    // if (hand == InteractionHand.OFF_HAND
+    // && this.entity instanceof final Player player) {
+    // final CCPlayer_ ccplayer = CCPlayer_.get(player);
+    // if (!ccplayer.isOffhandEnabled())
+    // ci.cancel();
+    // }
     // }
 }

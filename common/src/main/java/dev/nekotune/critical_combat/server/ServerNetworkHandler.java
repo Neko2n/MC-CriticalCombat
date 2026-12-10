@@ -9,6 +9,8 @@ import dev.nekotune.critical_combat.shared.SwingEffect;
 import dev.nekotune.critical_combat.shared.SwingEffect.SwingFXPayload;
 import dev.nekotune.critical_combat.shared.WeaponType;
 import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
+import dev.nekotune.critical_combat.shared.extensions.CCPlayer_.ChargeTracker.StartChargingPayload;
+import dev.nekotune.critical_combat.shared.extensions.CCPlayer_.ChargeTracker.StopChargingPayload;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +22,10 @@ public final class ServerNetworkHandler {
     public static void registerPayloadHandlers() {
         Platform.get().network().register$C2S(SwingFXPayload.TYPE, SwingFXPayload.STREAM_CODEC,
                 ServerNetworkHandler::handleSwingFXPayload);
+        Platform.get().network().register$C2S(StartChargingPayload.TYPE, StartChargingPayload.STREAM_CODEC,
+                (payload, sender) -> CCPlayer_.get(sender).chargeTracker.startCharging());
+        Platform.get().network().register$C2S(StopChargingPayload.TYPE, StopChargingPayload.STREAM_CODEC,
+                (payload, sender) -> CCPlayer_.get(sender).chargeTracker.stopCharging());
     }
 
     private static void handleSwingFXPayload(final SwingFXPayload payload, final ServerPlayer sender) {

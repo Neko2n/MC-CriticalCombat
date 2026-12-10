@@ -57,5 +57,29 @@
             "critical_combat:weapon/blade/block4",
             "critical_combat:weapon/blade/block5"
         ]
+    },
+    "heavy_attack": {
+        "subtitle": "subtitles.critical_combat.heavy_attack",
+        "sounds": [
+            "critical_combat:weapon/heavy/attack1",
+            "critical_combat:weapon/heavy/attack2",
+            "critical_combat:weapon/heavy/attack3",
+            "critical_combat:weapon/heavy/attack4",
+            "critical_combat:weapon/heavy/attack5",
+            "critical_combat:weapon/heavy/attack6",
+            "critical_combat:weapon/heavy/attack7"
+        ]
+    },
+    "heavy_charge_swing": {
+        "subtitle": "subtitles.critical_combat.heavy_charge_swing",
+        "sounds": [
+            "critical_combat:weapon/heavy/charge/swing"
+        ]
+    },
+    "heavy_charge_crit": {
+        "subtitle": "subtitles.critical_combat.heavy_charge_crit",
+        "sounds": [
+            "critical_combat:weapon/heavy/charge/crit"
+        ]
     }
 }

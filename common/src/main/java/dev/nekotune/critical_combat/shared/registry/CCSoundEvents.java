@@ -35,6 +35,15 @@ public interface CCSoundEvents {
     /** Hit sound for POLEARM-type weapons */
     public static final Supplier<SoundEvent> POLEARM_HIT = define("polearm_hit");
 
+    /** Attack sound for HEAVY-type weapons */
+    public static final Supplier<SoundEvent> HEAVY_ATTACK = define("heavy_attack");
+
+    /** Sound cue for charging a heavy attack past the swing threshold */
+    public static final Supplier<SoundEvent> HEAVY_CHARGE_SWING = define("heavy_charge_swing");
+
+    /** Sound cue for charging a heavy attack past the critical hit threshold */
+    public static final Supplier<SoundEvent> HEAVY_CHARGE_CRIT = define("heavy_charge_crit");
+
     private static Supplier<SoundEvent> define(final String name) {
         final ResourceLocation location = ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID, name);
         return SOUND_EVENTS.define(name, () -> SoundEvent.createVariableRangeEvent(location));

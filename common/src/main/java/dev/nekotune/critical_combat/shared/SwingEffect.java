@@ -91,6 +91,13 @@ public enum SwingEffect {
                     CCSoundEvents.POLEARM_ATTACK,
                     1f,
                     1f,
+                    0.1f))),
+    HEAVY(new Effect<>(
+            null,
+            new Effect.Sound(
+                    CCSoundEvents.HEAVY_ATTACK,
+                    0.25f,
+                    0.8f,
                     0.1f)));
 
     public static final StreamCodec<ByteBuf, SwingEffect> STREAM_CODEC = ByteBufCodecs.idMapper(

@@ -10,16 +10,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.nekotune.critical_combat.CCConfig;
+import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.client.MinecraftMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.shared.PlayerMixin;
+import dev.nekotune.critical_combat.platform.Platform;
+import dev.nekotune.critical_combat.server.ServerNetworkHandler;
 import dev.nekotune.critical_combat.shared.SwingEffect;
 import dev.nekotune.critical_combat.shared.WeaponType;
 import dev.nekotune.critical_combat.util.Effect;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
@@ -47,6 +54,7 @@ public final class CCPlayer_ {
     public static void defineSynchedData(final SynchedEntityData.Builder builder, final SynchedData synchedData) {
         builder.define(synchedData.attackHeat(), 0f);
         builder.define(synchedData.blockingStrength(), 1f);
+        builder.define(synchedData.attackCharge(), 0f);
     }
 
     /**
@@ -61,12 +69,15 @@ public final class CCPlayer_ {
     }
 
     public final Player player;
-    public final SlashTracker slashTracker = new SlashTracker();
-    public final BlockingTracker blockingTracker = new BlockingTracker();
-    public final EnumMap<InteractionHand, HandTracker> handTrackers = new EnumMap<>(Map.of(
-            InteractionHand.MAIN_HAND, new HandTracker(),
-            InteractionHand.OFF_HAND, new HandTracker()));
     public final SynchedData synchedData;
+
+    public final SlashTracker slashTracker = new SlashTracker(this);
+    public final BlockingTracker blockingTracker = new BlockingTracker(this);
+    public final ChargeTracker chargeTracker = new ChargeTracker(this);
+    public final EnumMap<InteractionHand, HandTracker> handTrackers = new EnumMap<>(Map.of(
+            InteractionHand.MAIN_HAND, new HandTracker(this, InteractionHand.MAIN_HAND),
+            InteractionHand.OFF_HAND, new HandTracker(this, InteractionHand.OFF_HAND)));
+
     private int combatWearCooldownTicks = 0;
     private int swingFXCooldownTicks = 0;
 
@@ -102,12 +113,21 @@ public final class CCPlayer_ {
         return true;
     }
 
+    public boolean canAttack() {
+        return CCConfig.CAN_ATTACK_ON_COOLDOWN.get()
+                || player.getAttackStrengthScale(0f) >= 0.8f;
+    }
+
     /**
      * @see PlayerMixin#critical_combat$hookTick
      */
     public void tick(final CallbackInfo ci) {
-        this.blockingTracker.tick(this);
-        this.handTrackers.forEach((hand, tracker) -> tracker.tick(this, hand));
+
+        this.blockingTracker.tick();
+
+        this.chargeTracker.tick();
+
+        this.handTrackers.forEach((hand, tracker) -> tracker.tick());
 
         // Drain attack heat passively over time
         final float heatLoss = CCConfig.HEAT_DRAIN.get().floatValue() / SharedConstants.TICKS_PER_SECOND;
@@ -137,8 +157,11 @@ public final class CCPlayer_ {
      * @see PlayerMixin#critical_combat$hookAttack
      */
     public void attack(final Entity target, final CallbackInfo ci) {
-        if (!CCConfig.CAN_ATTACK_ON_COOLDOWN.get()
-                && this.player.getAttackStrengthScale(0f) < 0.8f) {
+        final boolean notReady = this.chargeTracker.canCharge()
+                ? this.chargeTracker.getAttackCharge() < 0.8f
+                : !CCConfig.CAN_ATTACK_ON_COOLDOWN.get()
+                        && this.player.getAttackStrengthScale(0f) < 0.8f;
+        if (notReady) {
             ci.cancel();
             return;
         }
@@ -282,14 +305,19 @@ public final class CCPlayer_ {
     public static final class SlashTracker {
         private static final int RAPID_SWING_WINDOW_TICKS = 10;
 
+        // private final CCPlayer_ ccplayer;
         private long lastSlashTick = -RAPID_SWING_WINDOW_TICKS - 1L;
         private boolean isSlashFlipped = false;
+
+        private SlashTracker(final CCPlayer_ ccplayer) {
+            // this.ccplayer = ccplayer;
+        }
 
         public boolean isSlashFlipped() {
             return this.isSlashFlipped;
         }
 
-        public void update(final long now) {
+        protected void update(final long now) {
             this.isSlashFlipped = (now - this.lastSlashTick <= RAPID_SWING_WINDOW_TICKS)
                     && !this.isSlashFlipped();
             this.lastSlashTick = now;
@@ -302,22 +330,29 @@ public final class CCPlayer_ {
     public static final class BlockingTracker {
         private static final float REGEN_PER_SECOND = 2f;
         private static final int REGEN_DELAY_TICKS = 20;
+
+        private final CCPlayer_ ccplayer;
         private int blockingTicks = 0;
         private int regenDelayTicks = 0;
         private @Nullable ItemStack lastBlockItem = null;
         private float blockingStrength = 1f;
         protected float blockingStrengthDrainPerTick = 0f;
 
-        public void tick(final CCPlayer_ ccplayer) {
-            if (ccplayer.player.isBlocking()) {
-                this.lastBlockItem = ccplayer.player.getUseItem();
-                this.blockingTicks = ccplayer.player.getTicksUsingItem();
+        private BlockingTracker(final CCPlayer_ ccplayer) {
+            this.ccplayer = ccplayer;
+        }
+
+        protected void tick() {
+            if (this.ccplayer.player.isBlocking()) {
+                this.lastBlockItem = this.ccplayer.player.getUseItem();
+                this.blockingTicks = this.ccplayer.player.getTicksUsingItem();
             } else {
                 this.lastBlockItem = null;
                 this.blockingTicks = 0;
             }
 
-            float blockingStrength = ccplayer.player.getEntityData().get(ccplayer.synchedData.blockingStrength());
+            float blockingStrength = this.ccplayer.player.getEntityData()
+                    .get(this.ccplayer.synchedData.blockingStrength());
             final float delta = blockingStrength - this.blockingStrength;
 
             this.regenDelayTicks++;
@@ -372,19 +407,158 @@ public final class CCPlayer_ {
         }
     }
 
+    public static final class ChargeTracker {
+
+        private final CCPlayer_ ccplayer;
+        private boolean isCharging = false;
+        private float attackCharge = 0f;
+
+        private ChargeTracker(final CCPlayer_ ccplayer) {
+            this.ccplayer = ccplayer;
+        }
+
+        public boolean isCharging() {
+            return this.isCharging;
+        }
+
+        public float getAttackCharge() {
+            final Player player = this.ccplayer.player;
+            final boolean isRemotePlayer = player.level().isClientSide
+                    && !player.isLocalPlayer();
+            return isRemotePlayer
+                    ? player.getEntityData().get(this.ccplayer.synchedData.attackCharge())
+                    : this.attackCharge;
+        }
+
+        private void setAttackCharge(final float charge) {
+            this.attackCharge = charge;
+            final Player player = this.ccplayer.player;
+            if (!player.level().isClientSide)
+                player.getEntityData().set(this.ccplayer.synchedData.attackCharge(), charge);
+        }
+
+        public boolean shouldSwing() {
+            return this.getAttackCharge() >= 0.95f;
+        }
+
+        public boolean shouldCrit() {
+            return this.getAttackCharge() >= 1.95f;
+        }
+
+        /**
+         * Sets the player's charging state to true.
+         * 
+         * @implNote If called while the player is already charging,
+         *           calls {@link ChargeTracker#stopCharging} first before
+         *           starting again.
+         */
+        public void startCharging() {
+            if (ccplayer.chargeTracker.isCharging()) {
+                this.stopCharging();
+            }
+            this.isCharging = true;
+            if (this.ccplayer.player.isLocalPlayer())
+                Platform.get().network().sendToServer(new StartChargingPayload());
+        }
+
+        /**
+         * Sets the player's charging state to false and resets
+         * their attack charge value if the charging state was true.
+         */
+        public void stopCharging() {
+            if (!ccplayer.chargeTracker.isCharging())
+                return;
+            if (this.shouldSwing())
+                this.setAttackCharge(0f);
+            this.isCharging = false;
+            if (this.ccplayer.player.isLocalPlayer())
+                Platform.get().network().sendToServer(new StopChargingPayload());
+        }
+
+        /**
+         * @return True if the player is able to charge up their attack.
+         */
+        public boolean canCharge() {
+            final Player player = this.ccplayer.player;
+            return WeaponType.HEAVY.contains(player.getMainHandItem().getItem())
+                    && !player.isUsingItem()
+                    && player.isAlive();
+        }
+
+        protected void tick() {
+            final Player player = this.ccplayer.player;
+            if (!this.canCharge()) {
+                if (this.isCharging())
+                    this.stopCharging();
+                this.setAttackCharge(0f);
+                return;
+            }
+            if (this.isCharging()) {
+                final float charge = this.getAttackCharge();
+                float delta = 1f / player.getCurrentItemAttackStrengthDelay();
+                if (charge > 1f) {
+                    delta *= 1.25f;
+                }
+                this.setAttackCharge(Math.min(charge + delta, 2f));
+            } else {
+                final float charge = this.getAttackCharge();
+                float drain = 2f / player.getCurrentItemAttackStrengthDelay();
+                this.setAttackCharge(Math.max(charge - drain, 0f));
+            }
+        }
+
+        /**
+         * @see ServerNetworkHandler
+         */
+        public static record StartChargingPayload() implements CustomPacketPayload {
+            private static final StartChargingPayload INSTANCE = new StartChargingPayload();
+            public static final Type<StartChargingPayload> TYPE = new Type<>(
+                    ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID, "charge_start"));
+            public static final StreamCodec<ByteBuf, StartChargingPayload> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+
+            @Override
+            public Type<StartChargingPayload> type() {
+                return TYPE;
+            }
+        }
+
+        /**
+         * @see ServerNetworkHandler
+         */
+        public static record StopChargingPayload() implements CustomPacketPayload {
+            private static final StopChargingPayload INSTANCE = new StopChargingPayload();
+            public static final Type<StopChargingPayload> TYPE = new Type<>(
+                    ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID, "charge_stop"));
+            public static final StreamCodec<ByteBuf, StopChargingPayload> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+
+            @Override
+            public Type<StopChargingPayload> type() {
+                return TYPE;
+            }
+        }
+    }
+
     public static final class HandTracker {
+
+        private final CCPlayer_ ccplayer;
+        private final InteractionHand hand;
         private float attackStrengthDelay = 0f;
         private int equipTicker = 0;
         private ItemStack lastHeldItem = ItemStack.EMPTY;
 
-        public void tick(final CCPlayer_ ccplayer, final InteractionHand hand) {
+        private HandTracker(final CCPlayer_ ccplayer, final InteractionHand hand) {
+            this.ccplayer = ccplayer;
+            this.hand = hand;
+        }
+
+        protected void tick() {
             this.equipTicker++;
-            final ItemStack heldItem = ccplayer.player.getItemInHand(hand);
+            final ItemStack heldItem = this.ccplayer.player.getItemInHand(this.hand);
             if (!HandTracker.sameItemIgnoreDurability(heldItem, this.lastHeldItem)) {
                 this.equipTicker = 0;
                 this.lastHeldItem = heldItem;
             }
-            this.attackStrengthDelay = ccplayer.player.getCurrentItemAttackStrengthDelay();
+            this.attackStrengthDelay = this.ccplayer.player.getCurrentItemAttackStrengthDelay();
         }
 
         /**
@@ -394,7 +568,7 @@ public final class CCPlayer_ {
             return Mth.clamp(((float) this.equipTicker + adjustTicks) / this.attackStrengthDelay, 0.0f, 1.0f);
         }
 
-        private static boolean sameItemIgnoreDurability(final ItemStack a, final ItemStack b) {
+        protected static boolean sameItemIgnoreDurability(final ItemStack a, final ItemStack b) {
             if (!ItemStack.isSameItem(a, b))
                 return false;
             final ItemStack a2 = a.copy(), b2 = b.copy();
@@ -404,7 +578,9 @@ public final class CCPlayer_ {
         }
     }
 
-    public static record SynchedData(EntityDataAccessor<Float> attackHeat,
-            EntityDataAccessor<Float> blockingStrength) {
+    public static record SynchedData(
+            EntityDataAccessor<Float> attackHeat,
+            EntityDataAccessor<Float> blockingStrength,
+            EntityDataAccessor<Float> attackCharge) {
     }
 }

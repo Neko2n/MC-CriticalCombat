@@ -1,7 +1,6 @@
 package dev.nekotune.critical_combat.client.gui;
 
 import java.util.Objects;
-import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 
@@ -25,6 +24,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.GameType;
 
@@ -162,48 +162,85 @@ public class CCCrosshair {
 
         // Calculate whether the indicator should render the "+" symbol
         boolean hasPickedEntity = false;
-        if (this.minecraft.crosshairPickEntity != null
-                && this.minecraft.crosshairPickEntity instanceof LivingEntity && attackStrengthScale >= 1.0F) {
+        final Entity picked = this.minecraft.crosshairPickEntity;
+        if (picked != null && picked instanceof LivingEntity
+                && attackStrengthScale >= 1.0F) {
             hasPickedEntity = localPlayer.getCurrentItemAttackStrengthDelay() > 5.0F
                     || holdingLightWeapon;
-            hasPickedEntity &= Objects.requireNonNull(this.minecraft.crosshairPickEntity).isAlive();
+            hasPickedEntity &= picked.isAlive();
         }
 
         // Actually render the attack indicator
         final int x = guiGraphics.guiWidth() / 2 - 8;
         final int y = guiGraphics.guiHeight() / 2 - 7 + 16;
-        final float fillAmount = (holdingLightWeapon) ? flashIntensity : attackStrengthScale;
-        final int uWidth = Math.clamp((int) (fillAmount * 17f), 0, 16);
-        final Consumer<Boolean> blitAttackIndicator = renderThePlus -> {
-
-            // Blit the "+" part of the indicator
-            if (renderThePlus)
-                guiGraphics.blitSprite(this.sprites().attackIndicator().plus(), x, y, 16, 16);
-
-            // Blit the unfilled indicator background
-            if (fillAmount < 1f)
-                guiGraphics.blitSprite(this.sprites().attackIndicator().background(), x, y, 16, 4);
-
-            // Blit the indicator's fill/progress
-            guiGraphics.blitSprite(this.sprites().attackIndicator().progress(), 16, 4, 0, 0,
-                    x, y, uWidth, 4);
-        };
+        final float heavyAttackCharge = ccplayer.chargeTracker.getAttackCharge();
         final boolean isRendered = hasPickedEntity || attackStrengthScale < 1f
-                || (holdingLightWeapon && flashIntensity > 0f);
+                || (holdingLightWeapon && flashIntensity > 0f) || heavyAttackCharge > 0f;
         if (isRendered) {
-            blitAttackIndicator.accept(hasPickedEntity);
-        }
+            final float fillAmount;
+            if (holdingLightWeapon) {
+                fillAmount = flashIntensity;
+            } else {
+                if (heavyAttackCharge > 0f && attackStrengthScale == 1f) {
+                    final float overflow = Math.max(0f, heavyAttackCharge - 1f);
+                    final float curved = ccplayer.chargeTracker.shouldSwing()
+                            ? 1f + overflow * overflow
+                            : heavyAttackCharge * heavyAttackCharge;
+                    fillAmount = curved;
+                } else {
+                    fillAmount = attackStrengthScale;
+                }
+            }
+            this.blitAttackIndicator(guiGraphics, x, y, Math.min(1f, fillAmount),
+                    fillAmount < 1f, hasPickedEntity);
 
-        // Apply a color filter to the indicator as the player's heat increases
-        if (isRendered && holdingLightWeapon) {
-            RenderSystem.defaultBlendFunc();
-            guiGraphics.setColor(1f, 0.2f, 0.2f, ccplayer.getAttackHeat() * 0.5f);
-            blitAttackIndicator.accept(false);
+            // Apply a color filter to the indicator as the player's heat increases
+            if (holdingLightWeapon) {
+                RenderSystem.defaultBlendFunc();
+                guiGraphics.setColor(1f, 0.2f, 0.2f, ccplayer.getAttackHeat() * 0.5f);
+                this.blitAttackIndicator(guiGraphics, x, y, fillAmount,
+                        false, false);
+            }
+
+            // Render the overflow of a charged attack
+            else if (ccplayer.chargeTracker.shouldSwing()) {
+                RenderSystem.defaultBlendFunc();
+                final float overflow;
+                if (ccplayer.chargeTracker.shouldCrit()) {
+                    // Red if crit is fully charged
+                    overflow = 1f;
+                    guiGraphics.setColor(1f, 0.2f, 0.2f, 1f);
+                } else {
+                    // Orange if charging for a crit
+                    overflow = Math.max(0f, fillAmount - 1f);
+                    guiGraphics.setColor(1f, 0.5f, 0.1f, 1f);
+                }
+                this.blitAttackIndicator(guiGraphics, x, y, overflow,
+                        false, false);
+            }
         }
 
         // Reset render state
         guiGraphics.setColor(1f, 1f, 1f, 1f);
         RenderSystem.defaultBlendFunc();
+    }
+
+    private void blitAttackIndicator(final GuiGraphics guiGraphics,
+            final int x, final int y, final float fillAmount,
+            final boolean renderBackground, final boolean renderThePlus) {
+
+        // Blit the "+" part of the indicator
+        if (renderThePlus)
+            guiGraphics.blitSprite(this.sprites().attackIndicator().plus(), x, y, 16, 16);
+
+        // Blit the unfilled indicator background
+        if (renderBackground)
+            guiGraphics.blitSprite(this.sprites().attackIndicator().background(), x, y, 16, 4);
+
+        // Blit the indicator's fill/progress
+        final int uWidth = Math.clamp((int) (fillAmount * 17f), 0, 16);
+        guiGraphics.blitSprite(this.sprites().attackIndicator().progress(), 16, 4, 0, 0,
+                x, y, uWidth, 4);
     }
 
     /**
