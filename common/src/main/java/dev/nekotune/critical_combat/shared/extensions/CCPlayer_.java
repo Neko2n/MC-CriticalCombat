@@ -16,9 +16,9 @@ import dev.nekotune.critical_combat.mixin.minecraft.client.MinecraftMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.shared.PlayerMixin;
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.server.ServerNetworkHandler;
+import dev.nekotune.critical_combat.shared.HitEffect;
 import dev.nekotune.critical_combat.shared.SwingEffect;
 import dev.nekotune.critical_combat.shared.WeaponType;
-import dev.nekotune.critical_combat.util.Effect;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponents;
@@ -38,7 +38,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Extended logic appended to Player entities.
@@ -183,18 +182,9 @@ public final class CCPlayer_ {
                     }
 
                     // Play weapon-specific hit effects
-                    final @Nullable Effect<?> hitEffect = heldWeaponType.effects.hit();
+                    final @Nullable HitEffect hitEffect = heldWeaponType.effects.hit();
                     if (hitEffect != null) {
-                        final @Nullable Effect.Sound hitSound = hitEffect.getSound();
-                        if (hitSound != null) {
-                            hitSound.play(this.player.level(), player,
-                                    new Vec3(target.getX(), target.getY(), target.getZ()),
-                                    player.getSoundSource());
-                        }
-                        final @Nullable Effect.Particle<?> hitParticle = hitEffect.getParticle();
-                        if (hitParticle != null) {
-                            // hitParticle.play(this.player.level(), null, null, null);
-                        }
+                        hitEffect.play(this.player, target);
                     }
                 }
             }

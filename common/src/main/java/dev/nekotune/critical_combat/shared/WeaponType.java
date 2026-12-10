@@ -8,8 +8,6 @@ import com.mojang.serialization.Codec;
 
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
-import dev.nekotune.critical_combat.shared.registry.CCSoundEvents;
-import dev.nekotune.critical_combat.util.Effect;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -73,7 +71,7 @@ public enum WeaponType implements StringRepresentable {
      * Crits when up-close.
      * Typically for knives.
      */
-    LIGHT(new WeaponEffects(SwingEffect.LIGHT, null)) { // TODO cut sound for light weapons
+    LIGHT(new WeaponEffects(SwingEffect.LIGHT, HitEffect.LIGHT)) {
 
         @Override
         public boolean shouldCrit(final Player player, final Entity target) {
@@ -96,7 +94,7 @@ public enum WeaponType implements StringRepresentable {
      * Crits when the player's camera is moving fast.
      * Typically for swords.
      */
-    BLADE(new WeaponEffects(SwingEffect.BLADE, null)) { // TODO cut sound for blades
+    BLADE(new WeaponEffects(SwingEffect.BLADE, HitEffect.BLADE)) {
 
         @Override
         public boolean shouldCrit(final Player player, final Entity target) {
@@ -109,10 +107,7 @@ public enum WeaponType implements StringRepresentable {
      * Crits when the player is sprinting.
      * Typically for spear-like weapons.
      */
-    POLEARM(new WeaponEffects(SwingEffect.POLEARM,
-            new Effect<>(
-                    null,
-                    new Effect.Sound(CCSoundEvents.POLEARM_HIT, 1f, 1f, 0.1f)))) {
+    POLEARM(new WeaponEffects(SwingEffect.POLEARM, HitEffect.POLEARM)) {
 
         private static final float MIN_JOUST_SPEED = 0.2f; // Slowest horse is 0.24f
 
@@ -162,6 +157,6 @@ public enum WeaponType implements StringRepresentable {
 
     public static record WeaponEffects(
             @Nullable SwingEffect swing,
-            @Nullable Effect<?> hit) {
+            @Nullable HitEffect hit) {
     }
 }

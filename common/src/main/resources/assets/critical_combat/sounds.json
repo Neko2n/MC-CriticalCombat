@@ -11,6 +11,13 @@
             "minecraft:entity/player/attack/sweep7"
         ]
     },
+    "light_hit": {
+        "subtitle": "subtitles.critical_combat.light_hit",
+        "sounds": [
+            "critical_combat:weapon/blade/hit1",
+            "critical_combat:weapon/blade/hit2"
+        ]
+    },
     "blade_attack": {
         "subtitle": "subtitles.critical_combat.blade_attack",
         "sounds": [
@@ -21,6 +28,13 @@
             "minecraft:entity/player/attack/sweep5",
             "minecraft:entity/player/attack/sweep6",
             "minecraft:entity/player/attack/sweep7"
+        ]
+    },
+    "blade_hit": {
+        "subtitle": "subtitles.critical_combat.blade_hit",
+        "sounds": [
+            "critical_combat:weapon/blade/hit1",
+            "critical_combat:weapon/blade/hit2"
         ]
     },
     "polearm_attack": {

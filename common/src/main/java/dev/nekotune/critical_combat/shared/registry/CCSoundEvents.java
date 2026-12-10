@@ -23,8 +23,14 @@ public interface CCSoundEvents {
     /** Attack sound for LIGHT-type weapons */
     public static final Supplier<SoundEvent> LIGHT_ATTACK = define("light_attack");
 
+    /** Hit sound for LIGHT-type weapons */
+    public static final Supplier<SoundEvent> LIGHT_HIT = define("light_hit");
+
     /** Attack sound for BLADE-type weapons */
     public static final Supplier<SoundEvent> BLADE_ATTACK = define("blade_attack");
+
+    /** Hit sound for BLADE-type weapons */
+    public static final Supplier<SoundEvent> BLADE_HIT = define("blade_hit");
 
     /** Sound for when you block an attack with a BLADE-type weapon */
     public static final Supplier<SoundEvent> BLADE_BLOCK = define("blade_block");

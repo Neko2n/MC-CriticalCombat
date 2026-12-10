@@ -48,8 +48,17 @@
     "config.critical_combat.swing_particles": "Swing Particles Enabled",
     "config.critical_combat.swing_particles.tooltip": "Whether swinging weapons should spawn particles.",
 
+    "config.critical_combat.hit_sounds": "Hit Sounds Enabled",
+    "config.critical_combat.hit_sounds.tooltip": "Whether sounds should play when hitting enemies with weapons.",
+
+    "config.critical_combat.hit_particles": "Hit Particles Enabled",
+    "config.critical_combat.hit_particles.tooltip": "Whether hitting enemies with weapons should spawn particles.",
+
     "config.critical_combat.blade_block_enabled": "Blade Blocking Enabled",
     "config.critical_combat.blade_block_enabled.tooltip": "Whether BLADE-type weapons (swords, etc.) can block attacks by holding right-click.",
+
+    "config.critical_combat.blade_block_prioritize_offhand": "Blade Blocking Prioritizes Offhand",
+    "config.critical_combat.blade_block_prioritize_offhand.tooltip": "Whether to prioritize using the item held in your offhand over blocking with a BLADE-type weapon.",
 
     "config.critical_combat.blades_block_explosions": "Blades Block Explosions",
     "config.critical_combat.blades_block_explosions.tooltip": "Whether blocking with BLADE-type weapons (swords, etc.) blocks explosions.",

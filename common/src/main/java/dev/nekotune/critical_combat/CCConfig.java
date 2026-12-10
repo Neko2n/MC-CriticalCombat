@@ -51,8 +51,17 @@ public class CCConfig {
     /** Whether swinging weapons should play a particle animation */
     public static final ModConfigSpec.BooleanValue SWING_PARTICLES;
 
+    /** Whether sounds should play when hitting enemies with weapons */
+    public static final ModConfigSpec.BooleanValue HIT_SOUNDS;
+
+    /** Whether hitting enemies with weapons should spawn particles */
+    public static final ModConfigSpec.BooleanValue HIT_PARTICLES;
+
     /** Whether you should be able to block with swords */
     public static final ModConfigSpec.BooleanValue BLADE_BLOCK_ENABLED;
+
+    /** Whether the offhand should be prioritized over blocking with swords */
+    public static final ModConfigSpec.BooleanValue BLADE_BLOCK_PRIORITIZE_OFFHAND;
 
     /** Whether you should be able to block explosions with swords */
     public static final ModConfigSpec.BooleanValue BLADES_BLOCK_EXPLOSIONS;
@@ -149,9 +158,21 @@ public class CCConfig {
                 .translation("config.critical_combat.swing_particles")
                 .define("swing_particles", true);
 
+        HIT_SOUNDS = builder
+                .translation("config.critical_combat.hit_sounds")
+                .define("hit_sounds", true);
+
+        HIT_PARTICLES = builder
+                .translation("config.critical_combat.hit_particles")
+                .define("hit_particles", true);
+
         BLADE_BLOCK_ENABLED = builder
                 .translation("config.critical_combat.blade_block_enabled")
                 .define("blade_block_enabled", true);
+
+        BLADE_BLOCK_PRIORITIZE_OFFHAND = builder
+                .translation("config.critical_combat.blade_block_prioritize_offhand")
+                .define("blade_block_prioritize_offhand", true);
 
         BLADES_BLOCK_EXPLOSIONS = builder
                 .translation("config.critical_combat.blades_block_explosions")
