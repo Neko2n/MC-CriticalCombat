@@ -71,7 +71,7 @@ public enum WeaponType implements StringRepresentable {
      * Crits when up-close.
      * Typically for knives.
      */
-    LIGHT(new WeaponEffects(SwingEffect.LIGHT, HitEffect.LIGHT)) {
+    LIGHT(new WeaponEffects(SwingEffect.SMALL_SLASH, HitEffect.LIGHT)) {
 
         @Override
         public boolean shouldCrit(final Player player, final Entity target) {
@@ -94,7 +94,7 @@ public enum WeaponType implements StringRepresentable {
      * Crits when the player's camera is moving fast.
      * Typically for swords.
      */
-    BLADE(new WeaponEffects(SwingEffect.BLADE, HitEffect.BLADE)) {
+    BLADE(new WeaponEffects(SwingEffect.SLASH, HitEffect.BLADE)) {
 
         @Override
         public boolean shouldCrit(final Player player, final Entity target) {
@@ -107,7 +107,7 @@ public enum WeaponType implements StringRepresentable {
      * Crits when the player is sprinting.
      * Typically for spear-like weapons.
      */
-    POLEARM(new WeaponEffects(SwingEffect.POLEARM, HitEffect.POLEARM)) {
+    POLEARM(new WeaponEffects(SwingEffect.SPEAR, HitEffect.POLEARM)) {
 
         private static final float MIN_JOUST_SPEED = 0.2f; // Slowest horse is 0.24f
 

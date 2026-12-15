@@ -36,15 +36,15 @@ public enum SwingEffect {
                     0.25f,
                     0.8f,
                     0.1f))),
-    BLADE(new Effect<>(
+    SLASH(new Effect<>(
             new Effect.Particle<>(
-                    CCParticleTypes.BLADE_SWING,
+                    CCParticleTypes.SLASH,
                     (options, random) -> new SlashParticleOptions(
                             options.type(),
                             options.followEntityId(),
                             options.flipped(),
                             options.yaw(),
-                            options.pitch() - 10f,
+                            options.pitch(),
                             options.roll(),
                             options.scale(),
                             options.offset())),
@@ -53,15 +53,15 @@ public enum SwingEffect {
                     0.25f,
                     1f,
                     0.1f))),
-    LIGHT(new Effect<>(
+    SMALL_SLASH(new Effect<>(
             new Effect.Particle<>(
-                    CCParticleTypes.LIGHT_SWING,
+                    CCParticleTypes.SMALL_SLASH,
                     (options, random) -> new SlashParticleOptions(
                             options.type(),
                             options.followEntityId(),
                             options.flipped(),
                             options.yaw(),
-                            options.pitch() - 10f,
+                            options.pitch(),
                             options.roll() + (float) random.triangle(0D, 10D),
                             options.scale(),
                             options.offset().add(
@@ -71,21 +71,21 @@ public enum SwingEffect {
                     0.25f,
                     1.4f,
                     0.1f))),
-    POLEARM(new Effect<>(
+    SPEAR(new Effect<>(
             new Effect.Particle<>(
-                    CCParticleTypes.POLEARM_SWING,
+                    CCParticleTypes.SPEAR_STAB,
                     (options, random) -> {
                         final float f = (options.flipped() ? -1f : 1f);
                         return new SlashParticleOptions(
                                 options.type(),
                                 options.followEntityId(),
                                 options.flipped(),
-                                options.yaw() - 8f * f,
-                                options.pitch() + 2f,
+                                options.yaw() - 2f * f,
+                                options.pitch() + 8f,
                                 options.roll() - 80f * f,
                                 options.scale(),
                                 options.offset().add(
-                                        new Vec3(-0.3f * f, 0.1f, 0f)));
+                                        new Vec3(-0.5f * f, 0.1f, 0.2f)));
                     }),
             new Effect.Sound(
                     CCSoundEvents.POLEARM_ATTACK,

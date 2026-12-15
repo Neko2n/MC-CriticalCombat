@@ -485,7 +485,7 @@ public final class CCPlayer_ {
             }
             if (this.isCharging()) {
                 final float charge = this.getAttackCharge();
-                float delta = 1f / player.getCurrentItemAttackStrengthDelay();
+                float delta = 1.5f / player.getCurrentItemAttackStrengthDelay();
                 if (charge > 1f) {
                     delta *= 1.25f;
                 }

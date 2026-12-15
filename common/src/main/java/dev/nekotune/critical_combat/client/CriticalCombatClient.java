@@ -41,11 +41,11 @@ public final class CriticalCombatClient {
     }
 
     private static void registerParticleProviders(final RegisterParticleProvidersEvent$Payload payload) {
-        payload.register(CCParticleTypes.LIGHT_SWING.get(),
+        payload.register(CCParticleTypes.SMALL_SLASH.get(),
                 sprites -> new SlashParticle.Provider(sprites, 0.4f, 4));
-        payload.register(CCParticleTypes.BLADE_SWING.get(),
+        payload.register(CCParticleTypes.SLASH.get(),
                 sprites -> new SlashParticle.Provider(sprites, 0.4f, 4));
-        payload.register(CCParticleTypes.POLEARM_SWING.get(),
+        payload.register(CCParticleTypes.SPEAR_STAB.get(),
                 sprites -> new SlashParticle.Provider(sprites, 0.4f, 4));
     }
 

@@ -30,6 +30,16 @@ public class SlashParticle extends TextureSheetParticle {
     private final @Nullable Entity followEntity;
     private final Vec3 offset;
 
+    private final FacingCameraMode facingCameraMode = (quaternion, camera, partialTicks) -> {
+        quaternion
+                .rotationYXZ(this.globalYaw(), this.globalPitch(), 0f)
+                .rotateY(this.globalRoll());
+        final Vector3f normal = quaternion.transform(new Vector3f(0f, 0f, 1f));
+        final Vector3f toCamera = camera.getLookVector().negate(new Vector3f());
+        final Vector3f tilted = normal.lerp(toCamera, 0.1f, new Vector3f()).normalize();
+        quaternion.premul(new Quaternionf().rotationTo(normal, tilted));
+    };
+
     protected SlashParticle(final ClientLevel level, final double x, final double y, final double z,
             final SlashParticleOptions options, final float size, final int lifetime,
             final SpriteSet sprites) {
@@ -86,9 +96,7 @@ public class SlashParticle extends TextureSheetParticle {
 
     @Override
     public FacingCameraMode getFacingCameraMode() {
-        return (quaternion, camera, partialTicks) -> quaternion
-                .rotationYXZ(this.globalYaw(), this.globalPitch(), 0f)
-                .rotateY(this.globalRoll());
+        return this.facingCameraMode;
     }
 
     @Override
