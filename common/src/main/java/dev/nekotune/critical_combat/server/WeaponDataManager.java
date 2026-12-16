@@ -21,7 +21,9 @@ import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.shared.content.data.CCWeaponCapabilities;
 import dev.nekotune.critical_combat.shared.definition.WeaponCapability;
+import dev.nekotune.critical_combat.shared.definition.item.ChainsawItem;
 import dev.nekotune.critical_combat.shared.definition.item.DaggerItem;
+import dev.nekotune.critical_combat.shared.definition.item.DrillItem;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -88,6 +90,9 @@ public final class WeaponDataManager extends SimplePreparableReloadListener<Map<
             return CCWeaponCapabilities.HEAVY;
         if (item instanceof DaggerItem)
             return CCWeaponCapabilities.KNIFE;
+        if (item instanceof DrillItem
+                || item instanceof ChainsawItem)
+            return CCWeaponCapabilities.DRILL;
         if (item instanceof HoeItem
                 || item instanceof AxeItem
                 || item instanceof ShovelItem

@@ -6,7 +6,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import com.mojang.serialization.Codec;
 
-import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
+import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -53,7 +53,7 @@ public enum AttackType implements StringRepresentable {
     CHARGE {
         @Override
         public boolean shouldCrit(final Player player, final Entity target) {
-            return CCPlayer_.get(player).chargeTracker.shouldCrit();
+            return CCPlayer_.get(player).attackCharge.shouldCrit();
         }
     };
 

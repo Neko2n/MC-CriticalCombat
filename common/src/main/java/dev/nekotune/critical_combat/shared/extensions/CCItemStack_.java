@@ -12,6 +12,7 @@ import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.shared.ItemStackMixin;
 import dev.nekotune.critical_combat.shared.content.AttackType;
 import dev.nekotune.critical_combat.shared.content.registry.tags.CCItemTags;
+import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;

@@ -5,5 +5,6 @@
         "hit": "critical_combat:cut"
     },
     "pose": "slash",
-    "can_block": true
+    "can_block": true,
+    "can_offhand": true
 }

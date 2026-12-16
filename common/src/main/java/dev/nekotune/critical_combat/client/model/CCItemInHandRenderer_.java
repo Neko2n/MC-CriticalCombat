@@ -11,14 +11,16 @@ import com.mojang.math.Axis;
 
 import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.CriticalCombat;
+import dev.nekotune.critical_combat.client.model.poses.FirstPersonChargePoses;
+import dev.nekotune.critical_combat.client.model.poses.FirstPersonChargePoses.FirstPersonChargePose;
 import dev.nekotune.critical_combat.client.model.poses.FirstPersonSwingPoses;
 import dev.nekotune.critical_combat.client.model.poses.FirstPersonSwingPoses.FirstPersonSwingPose;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.client.ItemInHandRendererMixin;
-import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
 import dev.nekotune.critical_combat.shared.content.AttackType;
 import dev.nekotune.critical_combat.shared.definition.WeaponCapability;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
+import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
 import dev.nekotune.critical_combat.shared.content.registry.tags.CCItemTags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -99,7 +101,7 @@ public final class CCItemInHandRenderer_ {
 
         // Only apply the custom renderer to weapons
         final CCItem_ ccitem = CCItem_.get(stack.getItem());
-        final @Nullable WeaponCapability weapon = ccitem.getWeaponCapability();
+        final @Nullable WeaponCapability weapon = ccitem.asWeapon();
         if (weapon == null)
             return;
         if (player.isUsingItem() && player.getUseItemRemainingTicks() > 0
@@ -113,18 +115,21 @@ public final class CCItemInHandRenderer_ {
         poseStack.mulPose(this.getItemArmTransform(stack, arm));
         poseStack.mulPose(this.getItemArmEquipTransform(stack, arm, equippedProgress));
         if (hand == InteractionHand.MAIN_HAND) {
-            Matrix4f swingTransform = new Matrix4f();
+            Matrix4f actionTransform = new Matrix4f();
+
             float attackStrength = player.getAttackStrengthScale(partialTicks);
             attackStrength *= attackStrength * attackStrength;
             if (swingProgress > 0f) {
-                swingTransform = this.getItemArmSwingTransform(stack, arm, swingProgress, partialTicks);
+                actionTransform = this.getItemArmSwingTransform(stack, arm, swingProgress, partialTicks);
                 attackStrength = Mth.map(swingProgress, 0f, 1f, 1f, attackStrength);
+            } else if (ccplayer.attackCharge.canCharge()) {
+                final float charge = ccplayer.attackCharge.get(partialTicks);
+                actionTransform = getItemArmChargeTransform(stack, arm, charge, partialTicks);
             }
+
             attackStrength = Mth.map(equippedProgress, 0f, 1f, attackStrength, 1f);
-            poseStack.mulPose(this.getItemArmRecoverTransform(stack, weapon, arm, attackStrength));
-            if (swingTransform != null) {
-                poseStack.mulPose(swingTransform);
-            }
+            poseStack.mulPose(this.getItemArmRecoverTransform(stack, arm, attackStrength));
+            poseStack.mulPose(actionTransform);
         }
         final boolean isRightArm = arm == HumanoidArm.RIGHT;
         final ItemDisplayContext displayContext = isRightArm
@@ -166,14 +171,16 @@ public final class CCItemInHandRenderer_ {
      * current attack strength.
      * 
      * @param stack          The item being held in the given arm
-     * @param weapon         The weapon capability of the held item
      * @param arm            The arm being posed
      * @param attackStrength The player's current attack strength
      * @return The transform to apply to the player's arm.
      */
-    protected Matrix4f getItemArmRecoverTransform(final ItemStack stack, final WeaponCapability weapon,
+    protected Matrix4f getItemArmRecoverTransform(final ItemStack stack,
             final HumanoidArm arm, final float attackStrength) {
-        if (weapon.attackType() == AttackType.CHARGE
+        final CCItem_ ccitem = CCItem_.get(stack.getItem());
+        final @Nullable WeaponCapability weapon = ccitem.asWeapon();
+        if (weapon == null
+                || weapon.attackType() == AttackType.CHARGE
                 || weapon.pose().isDurationScaled)
             return new Matrix4f();
         if (stack.is(CCItemTags.UPWARDS_KNOCKBACK)) {
@@ -205,7 +212,7 @@ public final class CCItemInHandRenderer_ {
             poseStack.mulPose(Axis.YP.rotationDegrees(lf * 45f));
             poseStack.mulPose(Axis.XP.rotationDegrees(lf * -90f));
         }
-        if (player.isBlocking() && ccplayer.blockingTracker.isWeak()) {
+        if (player.isBlocking() && ccplayer.blockingState.isWeak()) {
             final float wobbleY = Mth.sin(this.weakBlockTicks * (float) Math.PI / 5f / 10f);
             final float wobbleZ = Mth.sin(this.weakBlockTicks * (float) Math.PI / 7f / 10f);
             poseStack.translate(0f, lf * 0.005f * wobbleY, lf * 0.01f * wobbleZ);
@@ -235,6 +242,27 @@ public final class CCItemInHandRenderer_ {
         final PoseStack poseStack = new PoseStack();
         poseStack.pushPose();
         swingAnimation.applyTransform(poseStack, arm, swingProgress, partialTicks);
+        return poseStack.last().pose();
+    }
+
+    /**
+     * Returns the transform to apply to the player's arm for charging with the
+     * given item.
+     * 
+     * @param stack          The item being held in the given arm
+     * @param arm            The arm being posed
+     * @param attackCharge The progress [0-2] of the player's charge
+     * @param partialTicks  Partial ticks
+     * @return The transform to apply to the player's arm.
+     */
+    protected Matrix4f getItemArmChargeTransform(final ItemStack stack, final HumanoidArm arm,
+            final float attackCharge, final float partialTicks) {
+        final @Nullable FirstPersonChargePose chargeAnimation = FirstPersonChargePoses.get(stack.getItem());
+        if (chargeAnimation == null)
+            return new Matrix4f();
+        final PoseStack poseStack = new PoseStack();
+        poseStack.pushPose();
+        chargeAnimation.applyTransform(poseStack, arm, attackCharge, partialTicks);
         return poseStack.last().pose();
     }
 }

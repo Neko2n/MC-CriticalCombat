@@ -13,6 +13,7 @@ public final class CCWeaponCapabilities {
     public static final ResourceKey<WeaponCapability> HEAVY = key("heavy");
     public static final ResourceKey<WeaponCapability> SPEAR = key("spear");
     public static final ResourceKey<WeaponCapability> TRIDENT = key("trident");
+    public static final ResourceKey<WeaponCapability> DRILL = key("drill");
 
     private static ResourceKey<WeaponCapability> key(final String name) {
         return ResourceKey.create(WeaponCapability.DYNAMIC_REGISTRY_KEY,

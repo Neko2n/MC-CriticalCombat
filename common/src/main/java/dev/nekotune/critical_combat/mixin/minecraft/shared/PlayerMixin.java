@@ -16,11 +16,11 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
 import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
-import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
 import dev.nekotune.critical_combat.shared.content.AttackType;
 import dev.nekotune.critical_combat.shared.definition.WeaponCapability;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
-import dev.nekotune.critical_combat.shared.extensions.CCPlayer_.SynchedData;
+import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
+import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_.SynchedData;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -38,7 +38,7 @@ public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
     private static final SynchedData critical_combat$synchedData = new SynchedData(
             SynchedEntityData.defineId(Player.class, EntityDataSerializers.FLOAT),
             SynchedEntityData.defineId(Player.class, EntityDataSerializers.FLOAT),
-            SynchedEntityData.defineId(Player.class, EntityDataSerializers.FLOAT));
+            SynchedEntityData.defineId(Player.class, EntityDataSerializers.BOOLEAN));
 
     @Unique
     private final CCPlayer_ critical_combat$playerExtension = new CCPlayer_((Player) (Object) this,
@@ -82,7 +82,7 @@ public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
     private boolean critical_combat$changeCritCriteria(final boolean defaultCriteria, final Entity target) {
         final Player player = (Player) (Object) this;
         final CCItem_ ccitem = CCItem_.get(player.getWeaponItem().getItem());
-        final @Nullable WeaponCapability heldWeapon = ccitem.getWeaponCapability();
+        final @Nullable WeaponCapability heldWeapon = ccitem.asWeapon();
         if (heldWeapon == null)
             return false; // Non-weapons can no longer crit
         return heldWeapon.attackType().shouldCrit(player, target);
@@ -107,7 +107,7 @@ public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
 
     @ModifyExpressionValue(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAttackStrengthScale(F)F"))
     private float critical_combat$ignoreCooldownForHeavy(final float original) {
-        return this.critical_combat$playerExtension.chargeTracker.canCharge()
+        return this.critical_combat$playerExtension.attackCharge.canCharge()
                 ? 1f
                 : original;
     }
@@ -115,6 +115,6 @@ public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
     @Inject(method = "attack", at = @At("RETURN"))
     private void critical_combat$spendAttackCharge(final Entity target,
             final CallbackInfo ci) {
-        this.critical_combat$playerExtension.chargeTracker.stopCharging();
+        this.critical_combat$playerExtension.attackCharge.stop();
     }
 }

@@ -1,0 +1,10 @@
+{
+    "attack_type": "hold",
+    "effects": {
+        "swing": "critical_combat:hold",
+        "hit": "critical_combat:drill"
+    },
+    "pose": "hold",
+    "can_block": false,
+    "can_offhand": false
+}

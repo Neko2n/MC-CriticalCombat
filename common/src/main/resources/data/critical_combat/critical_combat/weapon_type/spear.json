@@ -4,6 +4,7 @@
         "swing": "critical_combat:spear",
         "hit": "critical_combat:spear_stab"
     },
-    "pose": "spear",
-    "can_block": false
+    "pose": "thrust",
+    "can_block": false,
+    "can_offhand": false
 }

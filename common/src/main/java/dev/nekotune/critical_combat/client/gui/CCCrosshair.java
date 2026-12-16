@@ -9,9 +9,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 
 import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.mixin.minecraft.client.GuiAccessor;
-import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
 import dev.nekotune.critical_combat.shared.content.AttackType;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
+import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Camera;
@@ -112,7 +112,7 @@ public class CCCrosshair {
             final DeltaTracker deltaTracker) {
         final LocalPlayer localPlayer = Objects.requireNonNull(this.minecraft.player);
         final CCPlayer_ ccplayer = CCPlayer_.get(localPlayer);
-        if (localPlayer.isBlocking() && !ccplayer.blockingTracker.isWeak())
+        if (localPlayer.isBlocking() && !ccplayer.blockingState.isWeak())
             return;
         RenderSystem.blendFuncSeparate(
                 GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR,
@@ -136,6 +136,8 @@ public class CCCrosshair {
         final LocalPlayer localPlayer = Objects.requireNonNull(this.minecraft.player);
         if (localPlayer.isUsingItem())
             return;
+
+        final float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(true);
 
         // Inverted colors blend function, matching the crosshair
         RenderSystem.blendFuncSeparate(
@@ -170,7 +172,7 @@ public class CCCrosshair {
         // Actually render the attack indicator
         final int x = guiGraphics.guiWidth() / 2 - 8;
         final int y = guiGraphics.guiHeight() / 2 - 7 + 16;
-        final float heavyAttackCharge = ccplayer.chargeTracker.getAttackCharge();
+        final float heavyAttackCharge = ccplayer.attackCharge.get(partialTicks);
         final boolean isRendered = hasPickedEntity || attackStrengthScale < 1f
                 || (holdingLightWeapon && flashIntensity > 0f) || heavyAttackCharge > 0f;
         if (isRendered) {
@@ -180,7 +182,7 @@ public class CCCrosshair {
             } else {
                 if (heavyAttackCharge > 0f && attackStrengthScale == 1f) {
                     final float overflow = Math.max(0f, heavyAttackCharge - 1f);
-                    final float curved = ccplayer.chargeTracker.shouldSwing()
+                    final float curved = ccplayer.attackCharge.shouldSwing()
                             ? 1f + overflow * overflow
                             : heavyAttackCharge * heavyAttackCharge;
                     fillAmount = curved;
@@ -194,16 +196,16 @@ public class CCCrosshair {
             // Apply a color filter to the indicator as the player's heat increases
             if (holdingLightWeapon) {
                 RenderSystem.defaultBlendFunc();
-                guiGraphics.setColor(1f, 0.2f, 0.2f, ccplayer.getAttackHeat() * 0.5f);
+                guiGraphics.setColor(1f, 0.2f, 0.2f, ccplayer.attackHeat.get() * 0.5f);
                 this.blitAttackIndicator(guiGraphics, x, y, fillAmount,
                         false, false);
             }
 
             // Render the overflow of a charged attack
-            else if (ccplayer.chargeTracker.shouldSwing()) {
+            else if (ccplayer.attackCharge.shouldSwing()) {
                 RenderSystem.defaultBlendFunc();
                 final float overflow;
-                if (ccplayer.chargeTracker.shouldCrit()) {
+                if (ccplayer.attackCharge.shouldCrit()) {
                     // Red if crit is fully charged
                     overflow = 1f;
                     guiGraphics.setColor(1f, 0.2f, 0.2f, 1f);
@@ -250,7 +252,7 @@ public class CCCrosshair {
             final DeltaTracker deltaTracker) {
         final LocalPlayer localPlayer = Objects.requireNonNull(this.minecraft.player);
         final CCPlayer_ ccplayer = CCPlayer_.get(localPlayer);
-        if (!localPlayer.isBlocking() || ccplayer.blockingTracker.isWeak())
+        if (!localPlayer.isBlocking() || ccplayer.blockingState.isWeak())
             return;
 
         // Inverted colors blend function, matching the crosshair
@@ -263,7 +265,7 @@ public class CCCrosshair {
         final int x = (guiGraphics.guiWidth() - 15) / 2;
         final int y = (guiGraphics.guiHeight() - 15) / 2;
 
-        final float blockingStrength = ccplayer.blockingTracker.getBlockingStrength();
+        final float blockingStrength = ccplayer.blockingState.getBlockingStrength();
         guiGraphics.blitSprite(this.sprites().blockIndicator().background(), x, y, 15, 15);
         final int vHeight = Math.clamp(Mth.ceil(blockingStrength * 16f) + 1, 0, 15);
         final int vOffset = 15 - vHeight;

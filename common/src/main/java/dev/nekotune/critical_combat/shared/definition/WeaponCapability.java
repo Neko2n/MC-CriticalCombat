@@ -18,7 +18,8 @@ public record WeaponCapability(
         AttackType attackType,
         AttackEffects effects,
         SwingPose pose,
-        boolean canBlock) {
+        boolean canBlock,
+        boolean canOffhand) {
 
     public static final ResourceKey<Registry<WeaponCapability>> DYNAMIC_REGISTRY_KEY = ResourceKey
             .createRegistryKey(
@@ -30,7 +31,8 @@ public record WeaponCapability(
                     .forGetter(WeaponCapability::effects),
             SwingPose.CODEC.optionalFieldOf("pose", SwingPose.WHACK)
                     .forGetter(WeaponCapability::pose),
-            Codec.BOOL.optionalFieldOf("can_block", false).forGetter(WeaponCapability::canBlock))
+            Codec.BOOL.optionalFieldOf("can_block", false).forGetter(WeaponCapability::canBlock),
+            Codec.BOOL.optionalFieldOf("can_offhand", false).forGetter(WeaponCapability::canOffhand))
             .apply(i, WeaponCapability::new));
 
     public static final Codec<ResourceKey<WeaponCapability>> KEY_CODEC = ResourceKey.codec(DYNAMIC_REGISTRY_KEY);

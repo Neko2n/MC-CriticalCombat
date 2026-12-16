@@ -5,22 +5,26 @@ import javax.annotation.Nullable;
 import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.shared.definition.HitEffect.HitFXBroadcastPayload;
-import dev.nekotune.critical_combat.shared.definition.SwingEffect.SwingFXBroadcastPayload;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_.MappingsBroadcastPayload;
+import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
+import dev.nekotune.critical_combat.shared.extensions.player.PlayerHand;
+import dev.nekotune.critical_combat.shared.extensions.player.PlayerHand.SwingBroadcastPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 
 public interface ClientNetworkHandler {
-    
+
     public static void registerPayloadHandlers() {
-        Platform.get().network().register$S2C(MappingsBroadcastPayload.TYPE, MappingsBroadcastPayload.STREAM_CODEC,
+        final var network = Platform.get().network();
+        network.register$S2C(MappingsBroadcastPayload.TYPE, MappingsBroadcastPayload.STREAM_CODEC,
                 ClientNetworkHandler::handleMappingsBroadcastPayload);
-        Platform.get().network().register$S2C(SwingFXBroadcastPayload.TYPE, SwingFXBroadcastPayload.STREAM_CODEC,
-                ClientNetworkHandler::handleSwingFXBroadcastPayload);
-        Platform.get().network().register$S2C(HitFXBroadcastPayload.TYPE, HitFXBroadcastPayload.STREAM_CODEC,
+        network.register$S2C(SwingBroadcastPayload.TYPE, SwingBroadcastPayload.STREAM_CODEC,
+                ClientNetworkHandler::handleSwingBroadcastPayload);
+        network.register$S2C(HitFXBroadcastPayload.TYPE, HitFXBroadcastPayload.STREAM_CODEC,
                 ClientNetworkHandler::handleHitFXBroadcastPayload);
     }
 
@@ -33,12 +37,19 @@ public interface ClientNetworkHandler {
         }
     }
 
-    private static void handleSwingFXBroadcastPayload(final SwingFXBroadcastPayload payload) {
-        final @Nullable ClientLevel level = Minecraft.getInstance().level;
+    private static void handleSwingBroadcastPayload(final SwingBroadcastPayload payload) {
+        final Minecraft minecraft = Minecraft.getInstance();
+        final @Nullable ClientLevel level = minecraft.level;
         if (level != null) {
             final @Nullable Entity entity = level.getEntity(payload.entityId());
-            if (entity != null) {
-                payload.swingEffect().play(entity);
+            if (entity != null
+                    && entity instanceof final Player player
+                    && !player.isLocalPlayer()) {
+                final CCPlayer_ ccplayer = CCPlayer_.get(player);
+                final PlayerHand hand = payload.offhand()
+                        ? ccplayer.offhand
+                        : ccplayer.mainhand;
+                hand.trySwing(payload.swingType());
             }
         }
     }

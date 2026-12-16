@@ -49,9 +49,9 @@ public final class CCItem_ {
     }
 
     /**
-     * Adds mappings of items to their WeaponTypes.
+     * Adds mappings of items to their weapon capabilities.
      * 
-     * @param mappings Map of items to WeaponTypes
+     * @param mappings Map of items to WeaponCapability objects
      */
     public static void setMappings(final Map<Item, ResourceKey<WeaponCapability>> mappings,
             final HolderLookup.Provider registries) {
@@ -88,7 +88,7 @@ public final class CCItem_ {
     /**
      * @return The item's weapon capability, or null if it is not a weapon.
      */
-    public @Nullable WeaponCapability getWeaponCapability() {
+    public @Nullable WeaponCapability asWeapon() {
         return this.weaponCapability;
     }
 
@@ -97,16 +97,16 @@ public final class CCItem_ {
      *         otherwise.
      */
     public boolean isAttackType(final AttackType attackType) {
-        final @Nullable WeaponCapability capability = this.getWeaponCapability();
-        return capability != null && capability.attackType() == attackType;
+        final @Nullable WeaponCapability weapon = this.asWeapon();
+        return weapon != null && weapon.attackType() == attackType;
     }
 
     /**
      * @return True if the item is a weapon that can block, false otherwise.
      */
     public boolean canBlock() {
-        final @Nullable WeaponCapability capability = this.getWeaponCapability();
-        return capability != null && capability.canBlock();
+        final @Nullable WeaponCapability weapon = this.asWeapon();
+        return weapon != null && weapon.canBlock();
     }
 
     /**

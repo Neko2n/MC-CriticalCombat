@@ -4,6 +4,7 @@
         "swing": "critical_combat:small_slash",
         "hit": "critical_combat:small_cut"
     },
-    "pose": "quick_slash",
-    "can_block": false
+    "pose": "slash",
+    "can_block": false,
+    "can_offhand": true
 }

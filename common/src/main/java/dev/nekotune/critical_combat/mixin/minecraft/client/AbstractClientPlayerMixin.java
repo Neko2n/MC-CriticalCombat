@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.nekotune.critical_combat.CCConfig;
-import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
+import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
@@ -21,8 +21,8 @@ public abstract class AbstractClientPlayerMixin {
     private void critical_combat$zoomWhileChargingAttack(final CallbackInfoReturnable<Float> cir) {
         final AbstractClientPlayer player = (AbstractClientPlayer) (Object) this;
         final CCPlayer_ ccplayer = CCPlayer_.get(player);
-        final float attackCharge = ccplayer.chargeTracker.getAttackCharge();
-        if (!ccplayer.chargeTracker.isCharging())
+        final float attackCharge = ccplayer.attackCharge.get(0f);
+        if (!ccplayer.attackCharge.isCharging())
             return;
         final float charge = Math.min(attackCharge, 1f);
         final float overflow = Math.max(1f, attackCharge) - 1f;

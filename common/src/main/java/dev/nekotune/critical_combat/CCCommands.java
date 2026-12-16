@@ -22,7 +22,7 @@ public final class CCCommands {
             final CommandSourceStack source = context.getSource();
             final ServerPlayer player = source.getPlayerOrException();
             final CCItem_ ccitem = CCItem_.get(player.getMainHandItem().getItem());
-            final WeaponCapability capability = ccitem.getWeaponCapability();
+            final WeaponCapability capability = ccitem.asWeapon();
             source.sendSuccess(() -> Component.literal("Held weapon type: " + capability), false);
             return Command.SINGLE_SUCCESS;
         }

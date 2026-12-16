@@ -34,7 +34,8 @@ public final class CCSwingEffects {
                                     options.pitch(),
                                     options.roll(),
                                     options.scale(),
-                                    options.offset())),
+                                    options.offset().add(
+                                            new Vec3(0f, -0.2f, 0f)))),
                     new Effect.Sound(CCSoundEvents.SLASH, 0.25f, 1f, 0.1f))));
 
     public static final Supplier<SwingEffect> SMALL_SLASH = SWING_EFFECTS.define("small_slash", () -> new SwingEffect(
@@ -50,7 +51,7 @@ public final class CCSwingEffects {
                                     options.roll() + (float) random.triangle(0D, 10D),
                                     options.scale(),
                                     options.offset().add(
-                                            new Vec3(0f, 0f, -0.1f)))),
+                                            new Vec3(0f, -0.1f, -0.1f)))),
                     new Effect.Sound(CCSoundEvents.SMALL_SLASH, 0.25f, 1.4f, 0.1f))));
 
     public static final Supplier<SwingEffect> SPEAR = SWING_EFFECTS.define("spear", () -> new SwingEffect(

@@ -13,9 +13,7 @@ import net.minecraft.util.StringRepresentable;
 public enum SwingPose implements StringRepresentable {
     WHACK(false),
     SLASH(false),
-    QUICK_SLASH(false),
-    TRIDENT(true),
-    SPEAR(true),
+    THRUST(true),
     HEAVY(true);
 
     public static final Codec<SwingPose> CODEC = StringRepresentable.fromEnum(SwingPose::values);

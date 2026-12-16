@@ -27,13 +27,17 @@ public interface FirstPersonSwingPoses {
         final boolean scoops = CCConfig.TOGGLE_SCOOP_ANIMATION.get()
                 && item.asItem().getDefaultInstance().is(CCItemTags.UPWARDS_KNOCKBACK);
         final CCItem_ ccitem = CCItem_.get(item);
-        final @Nullable WeaponCapability heldWeapon = ccitem.getWeaponCapability();
+        final @Nullable WeaponCapability heldWeapon = ccitem.asWeapon();
         if (heldWeapon != null) {
             return switch (heldWeapon.pose()) {
-                case SLASH -> FirstPersonSwingPoses.SLASH;
-                case QUICK_SLASH -> FirstPersonSwingPoses.QUICK_SLASH;
-                case SPEAR -> FirstPersonSwingPoses.STAB;
-                case TRIDENT -> FirstPersonSwingPoses.STAB;
+                case SLASH -> switch (heldWeapon.attackType()) {
+                    case SPAM -> FirstPersonSwingPoses.SPAM_SLASH;
+                    default -> FirstPersonSwingPoses.SLASH;
+                };
+                case THRUST -> switch (heldWeapon.attackType()) {
+                    case CHARGE -> FirstPersonSwingPoses.CHARGE_THRUST;
+                    default -> FirstPersonSwingPoses.THRUST;
+                };
                 default -> scoops ? FirstPersonSwingPoses.SCOOP : FirstPersonSwingPoses.WHACK;
             };
         }
@@ -47,7 +51,7 @@ public interface FirstPersonSwingPoses {
         final float exp = Mth.sin(swingProgress * swingProgress * (float) Math.PI);
         final float sqr = Mth.sin(Mth.sqrt(swingProgress) * (float) Math.PI);
         final float linear = Mth.sin(swingProgress * (float) Math.PI);
-        
+
         // Whacking animation
         final float x = -0.4f * sqr;
         final float y = 0.2f * Mth.sin(Mth.sqrt(swingProgress) * (float) (Math.PI * 2));
@@ -66,7 +70,7 @@ public interface FirstPersonSwingPoses {
         final float exp = Mth.sin(swingProgress * swingProgress * (float) Math.PI);
         final float sqr = Mth.sin(Mth.sqrt(swingProgress) * (float) Math.PI);
         final float linear = Mth.sin(swingProgress * (float) Math.PI);
-        
+
         // Whacking animation
         float x = -0.5f * sqr;
         float y = 0.2f * Mth.sin(Mth.sqrt(swingProgress) * (float) (Math.PI * 2));
@@ -81,38 +85,48 @@ public interface FirstPersonSwingPoses {
     };
 
     // Like slash, but tuned for weapons without an attack cooldown
-    public static FirstPersonSwingPose QUICK_SLASH = (final PoseStack poseStack, final HumanoidArm arm,
+    public static FirstPersonSwingPose SPAM_SLASH = (final PoseStack poseStack, final HumanoidArm arm,
             final float swingProgress, final float partialTicks) -> {
         final float swingDistExp = Mth.sin(swingProgress * swingProgress * (float) Math.PI);
         poseStack.translate(0f, -0.3f * swingDistExp, 0f);
         SLASH.applyTransform(poseStack, arm, swingProgress, partialTicks);
     };
 
-    /** Copied from vanilla's spear stab animation in 1.21.11+ */
-    public static FirstPersonSwingPose STAB = (final PoseStack poseStack, final HumanoidArm arm,
+    /** Derived from vanilla's spear stab animation in 1.21.11+ */
+    public static FirstPersonSwingPose THRUST = (final PoseStack poseStack, final HumanoidArm arm,
             final float swingProgress, final float partialTicks) -> {
-        final float windup = (float) Ease.inOutSine(keyframe(swingProgress, 0f, 0.05f));
-        final float thrust = (float) Ease.outBack(keyframe(swingProgress, 0.05f, 0.2f));
-        final float recover = (float) Ease.inOutExpo(keyframe(swingProgress, 0.4f, 1.0f));
+        final float windup = (float) Ease.inOutSine(PoseUtils.keyframe(swingProgress, 0f, 0.05f));
+        final float thrust = (float) Ease.outBack(PoseUtils.keyframe(swingProgress, 0.05f, 0.2f));
+        final float recover = (float) Ease.inOutExpo(PoseUtils.keyframe(swingProgress, 0.4f, 1.0f));
         final int side = arm == HumanoidArm.RIGHT ? 1 : -1;
-        
-        // Stabbing animation
+
         poseStack.translate(side * 0.1f * (windup - thrust), -0.075f * (windup - recover), 0.65f * (windup - thrust));
         poseStack.mulPose(Axis.XP.rotationDegrees(-70.0f * (windup - recover)));
         poseStack.translate(0f, 0f, 0.25f * (windup - recover));
     };
 
+    // Thrust, but skips the windup
+    public static FirstPersonSwingPose CHARGE_THRUST = (final PoseStack poseStack, final HumanoidArm arm,
+            final float swingProgress, final float partialTicks) -> {
+        final float windup = (float) Ease.inOutSine(PoseUtils.keyframe(swingProgress, 0f, 0.05f));
+        final PoseStack chargePose = new PoseStack();
+        FirstPersonChargePoses.THRUST.applyTransform(chargePose, arm, 1f, partialTicks);
+        final PoseStack thrustPose = new PoseStack();
+        THRUST.applyTransform(thrustPose, arm, Math.max(swingProgress, 0.05f), partialTicks);
+        PoseUtils.blend(poseStack, chargePose, thrustPose, windup);
+    };
+
     // Whack, but mostly inverted
     public static FirstPersonSwingPose SCOOP = (final PoseStack poseStack, final HumanoidArm arm,
             float swingProgress, final float partialTicks) -> {
-        final float flipFlat = (float) Ease.inOutSine(keyframe(swingProgress, 0f, 0.05f));
-        final float flipBack = (float) Ease.inOutSine(keyframe(swingProgress, 0.7f, 1f));
+        final float flipFlat = (float) Ease.inOutSine(PoseUtils.keyframe(swingProgress, 0f, 0.05f));
+        final float flipBack = (float) Ease.inOutSine(PoseUtils.keyframe(swingProgress, 0.7f, 1f));
         swingProgress = 1 - swingProgress;
         final float side = arm == HumanoidArm.RIGHT ? 1f : -1f;
         final float exp = Mth.sin(swingProgress * swingProgress * (float) Math.PI);
         final float sqr = Mth.sin(Mth.sqrt(swingProgress) * (float) Math.PI);
         final float linear = Mth.sin(swingProgress * (float) Math.PI);
-        
+
         // Scooping animation
         float x = -0.4f * sqr;
         float y = 0.4f * sqr;
@@ -126,10 +140,6 @@ public interface FirstPersonSwingPoses {
         poseStack.mulPose(Axis.YP.rotationDegrees(side * -45f));
         poseStack.mulPose(Axis.YP.rotationDegrees(side * 90f * (flipFlat - flipBack)));
     };
-
-    private static float keyframe(final float t, final float start, final float end) {
-        return Mth.clamp(Mth.inverseLerp(t, start, end), 0f, 1f);
-    }
 
     @FunctionalInterface
     public static interface FirstPersonSwingPose {

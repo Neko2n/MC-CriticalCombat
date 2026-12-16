@@ -14,7 +14,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import dev.nekotune.critical_combat.client.model.CCItemInHandRenderer_;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
-import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
+import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
@@ -96,7 +96,7 @@ public abstract class ItemInHandRendererMixin implements ClassExtensionMixin<CCI
         final LocalPlayer localPlayer = this.minecraft.player;
         if (localPlayer != null) {
             final CCPlayer_ ccplayer = CCPlayer_.get(localPlayer);
-            return ccplayer.handTrackers.get(InteractionHand.MAIN_HAND).getEquipProgress(1f);
+            return ccplayer.mainhand.getEquipProgress(1f);
         }
         return original;
     }

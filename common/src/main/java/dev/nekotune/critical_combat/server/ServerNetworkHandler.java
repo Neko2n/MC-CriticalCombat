@@ -8,40 +8,47 @@ import javax.annotation.Nullable;
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.platform.PlatformNetwork;
 import dev.nekotune.critical_combat.shared.definition.HitEffect;
-import dev.nekotune.critical_combat.shared.definition.SwingEffect;
 import dev.nekotune.critical_combat.shared.definition.HitEffect.HitFXPayload;
-import dev.nekotune.critical_combat.shared.definition.SwingEffect.SwingFXPayload;
 import dev.nekotune.critical_combat.shared.definition.WeaponCapability;
-import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
-import dev.nekotune.critical_combat.shared.extensions.CCPlayer_.ChargeTracker.StartChargingPayload;
-import dev.nekotune.critical_combat.shared.extensions.CCPlayer_.ChargeTracker.StopChargingPayload;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
+import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
+import dev.nekotune.critical_combat.shared.extensions.player.PlayerHand;
+import dev.nekotune.critical_combat.shared.extensions.player.AttackChargeTracker.StartChargingPayload;
+import dev.nekotune.critical_combat.shared.extensions.player.AttackChargeTracker.StopChargingPayload;
+import dev.nekotune.critical_combat.shared.extensions.player.PlayerHand.SwingPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 
 public final class ServerNetworkHandler {
 
-    private static final RateLimiter swingFXRateLimiter = new RateLimiter(4);
     private static final RateLimiter hitFXRateLimiter = new RateLimiter(4);
 
     public static void registerPayloadHandlers() {
         final PlatformNetwork network = Platform.get().network();
-        network.register$C2S(SwingFXPayload.TYPE, SwingFXPayload.STREAM_CODEC,
-                ServerNetworkHandler::handleSwingFXPayload);
+        network.register$C2S(SwingPayload.TYPE, SwingPayload.STREAM_CODEC,
+                ServerNetworkHandler::handleSwingPayload);
         network.register$C2S(HitFXPayload.TYPE, HitFXPayload.STREAM_CODEC,
                 ServerNetworkHandler::handleHitFXPayload);
         network.register$C2S(StartChargingPayload.TYPE, StartChargingPayload.STREAM_CODEC,
-                (payload, sender) -> CCPlayer_.get(sender).chargeTracker.startCharging());
+                (payload, sender) -> CCPlayer_.get(sender).attackCharge.start());
         network.register$C2S(StopChargingPayload.TYPE, StopChargingPayload.STREAM_CODEC,
-                (payload, sender) -> CCPlayer_.get(sender).chargeTracker.stopCharging());
+                (payload, sender) -> CCPlayer_.get(sender).attackCharge.stop());
+    }
+
+    private static void handleSwingPayload(final SwingPayload payload, final ServerPlayer sender) {
+        final CCPlayer_ ccplayer = CCPlayer_.get(sender);
+        final PlayerHand hand = payload.offhand()
+                ? ccplayer.offhand
+                : ccplayer.mainhand;
+        hand.trySwing(payload.swingType());
     }
 
     private static void handleHitFXPayload(final HitFXPayload payload, final ServerPlayer sender) {
         hitFXRateLimiter.pcall(sender, () -> {
             final ItemStack weaponItem = CCPlayer_.get(sender).player.getWeaponItem();
             final CCItem_ ccitem = CCItem_.get(weaponItem.getItem());
-            final @Nullable WeaponCapability heldWeaponCapability = ccitem.getWeaponCapability();
+            final @Nullable WeaponCapability heldWeaponCapability = ccitem.asWeapon();
             if (heldWeaponCapability != null) {
                 final Optional<HitEffect> hitEffect = heldWeaponCapability.effects().hit();
                 hitEffect.ifPresent(effect -> {
@@ -49,20 +56,6 @@ public final class ServerNetworkHandler {
                             .getEntity(payload.hitEntityId());
                     if (hitEntity != null)
                         effect.play(null, hitEntity);
-                });
-            }
-        });
-    }
-
-    private static void handleSwingFXPayload(final SwingFXPayload payload, final ServerPlayer sender) {
-        swingFXRateLimiter.pcall(sender, () -> {
-            final ItemStack weaponItem = CCPlayer_.get(sender).player.getWeaponItem();
-            final CCItem_ ccitem = CCItem_.get(weaponItem.getItem());
-            final @Nullable WeaponCapability heldWeaponCapability = ccitem.getWeaponCapability();
-            if (heldWeaponCapability != null) {
-                final Optional<SwingEffect> swingEffect = heldWeaponCapability.effects().swing();
-                swingEffect.ifPresent(effect -> {
-                    effect.play(sender);
                 });
             }
         });

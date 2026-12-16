@@ -18,7 +18,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.client.CriticalCombatClient;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
-import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
+import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -48,7 +48,7 @@ public abstract class MinecraftMixin {
         final CCPlayer_ ccplayer = CCPlayer_.get(player);
 
         // Cannot attack while charging up a heavy attack
-        if (ccplayer.chargeTracker.canCharge()) {
+        if (ccplayer.attackCharge.canCharge()) {
             if (!this.critical_combat$releasingChargeAttack)
                 cir.setReturnValue(false);
             return;
@@ -64,14 +64,14 @@ public abstract class MinecraftMixin {
     /**
      * Hook up {@link CCPlayer_#swing}
      */
-    @Inject(method = "startAttack", at = @At("RETURN"))
-    private void critical_combat$hookSwing(final CallbackInfoReturnable<Boolean> cir) {
-        final Minecraft minecraft = Minecraft.getInstance();
-        final LocalPlayer player = Objects.requireNonNull(minecraft.player);
-        final CCPlayer_ ccplayer = CCPlayer_.get(player);
-        final boolean isMining = minecraft.hitResult != null
-                && minecraft.hitResult.getType() == HitResult.Type.BLOCK;
-        ccplayer.swing(isMining, cir);
+    @WrapOperation(method = { "startAttack",
+            "continueAttack" }, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;)V"))
+    private void critical_combat$hookSwing(final LocalPlayer player, final InteractionHand hand,
+            final Operation<Void> original) {
+        final HitResult target = Minecraft.getInstance().hitResult;
+        if (target != null)
+            CCPlayer_.get(player).trySwing(target.getType());
+        original.call(player, hand);
     }
 
     /**
@@ -82,23 +82,23 @@ public abstract class MinecraftMixin {
         final Minecraft minecraft = Minecraft.getInstance();
         final LocalPlayer player = Objects.requireNonNull(minecraft.player);
         final CCPlayer_ ccplayer = CCPlayer_.get(player);
-        final boolean isCharging = ccplayer.chargeTracker.isCharging();
-        if (!ccplayer.chargeTracker.canCharge()) {
+        final boolean isCharging = ccplayer.attackCharge.isCharging();
+        if (!ccplayer.attackCharge.canCharge()) {
             if (isCharging)
-                ccplayer.chargeTracker.stopCharging();
+                ccplayer.attackCharge.stop();
             return;
         }
         if (isHeld) {
             if (!isCharging && ccplayer.canAttack())
-                ccplayer.chargeTracker.startCharging();
+                ccplayer.attackCharge.start();
             ci.cancel(); // Disable mining while charging up a heavy attack
         } else if (isCharging) {
-            if (ccplayer.chargeTracker.shouldSwing()) {
+            if (ccplayer.attackCharge.shouldSwing()) {
                 this.critical_combat$releasingChargeAttack = true;
                 this.startAttack();
                 this.critical_combat$releasingChargeAttack = false;
             }
-            ccplayer.chargeTracker.stopCharging();
+            ccplayer.attackCharge.stop();
         }
     }
 
@@ -109,7 +109,7 @@ public abstract class MinecraftMixin {
     private void critical_combat$cancelChargeOnScreen(final @Nullable Screen screen, final CallbackInfo ci) {
         final @Nullable LocalPlayer player = Minecraft.getInstance().player;
         if (screen != null && player != null)
-            CCPlayer_.get(player).chargeTracker.stopCharging();
+            CCPlayer_.get(player).attackCharge.stop();
     }
 
     /**
@@ -178,7 +178,7 @@ public abstract class MinecraftMixin {
             this.critical_combat$useDelayedMainhand();
         return result;
     }
-    
+
     /**
      * Use the delayed mainhand if nothing was used in the offhand.
      */

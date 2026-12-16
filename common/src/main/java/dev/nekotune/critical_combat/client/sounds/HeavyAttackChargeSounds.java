@@ -2,8 +2,8 @@ package dev.nekotune.critical_combat.client.sounds;
 
 import javax.annotation.Nullable;
 
-import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
 import dev.nekotune.critical_combat.shared.content.registry.CCSoundEvents;
+import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 
@@ -20,18 +20,18 @@ public final class HeavyAttackChargeSounds {
         if (player == null)
             return;
         final CCPlayer_ ccplayer = CCPlayer_.get(player);
-        if (!ccplayer.chargeTracker.isCharging()) {
+        if (!ccplayer.attackCharge.isCharging()) {
             HeavyAttackChargeSounds.chargeSoundPlayed = false;
             HeavyAttackChargeSounds.overchargeSoundPlayed = false;
             return;
         }
         if (!HeavyAttackChargeSounds.chargeSoundPlayed
-                && ccplayer.chargeTracker.shouldSwing()) {
+                && ccplayer.attackCharge.shouldSwing()) {
             player.playSound(CCSoundEvents.HEAVY_CHARGE_SWING.get(), 1f, 1f);
             HeavyAttackChargeSounds.chargeSoundPlayed = true;
         }
         if (!HeavyAttackChargeSounds.overchargeSoundPlayed
-                && ccplayer.chargeTracker.shouldCrit()) {
+                && ccplayer.attackCharge.shouldCrit()) {
             player.playSound(CCSoundEvents.HEAVY_CHARGE_CRIT.get(), 1f, 1f);
             HeavyAttackChargeSounds.overchargeSoundPlayed = true;
         }

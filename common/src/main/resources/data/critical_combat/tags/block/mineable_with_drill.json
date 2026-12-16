@@ -1,0 +1,6 @@
+{
+    "values": [
+        "#minecraft:mineable_with_pickaxe",
+        "#minecraft:mineable_with_shovel"
+    ]
+}
