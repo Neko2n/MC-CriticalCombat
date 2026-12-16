@@ -1,13 +1,14 @@
 package dev.nekotune.critical_combat.platform;
 
-import java.util.Set;
-import java.util.function.Consumer;
+import java.util.function.Function;
 
 import com.mojang.brigadier.CommandDispatcher;
 
 import dev.nekotune.javautils.types.event.IEventHook;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 
@@ -28,7 +29,10 @@ public interface PlatformEvents {
             CommandBuildContext context) {
     }
 
-    public static record RegisterReloadListenersEvent$Payload(
-            Consumer<Set<SimplePreparableReloadListener<?>>> consumer
-    ) {}
+    public static record RegisterReloadListenersEvent$Payload(Registrar registrar) {
+        public static interface Registrar {
+            void register(final ResourceLocation id,
+                    final Function<HolderLookup.Provider, SimplePreparableReloadListener<?>> factory);
+        }
+    }
 }

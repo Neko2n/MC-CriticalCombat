@@ -55,11 +55,9 @@ public final class PlatformEvents$Fabric implements PlatformEvents {
         });
 
         CriticalCombat.onModLoaded().thenRun(() -> {
-            REGISTER_RELOAD_LISTENERS.post(new RegisterReloadListenersEvent$Payload(listeners -> {
-                final ResourceManagerHelper registrar = ResourceManagerHelper.get(PackType.SERVER_DATA);
-                listeners.stream().map(PlatformEvents$Fabric::wrapReloadListener)
-                        .forEach(registrar::registerReloadListener);
-            }));
+            REGISTER_RELOAD_LISTENERS.post(new RegisterReloadListenersEvent$Payload(
+                    (id, factory) -> ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(id,
+                            registries -> wrapReloadListener(id, factory.apply(registries)))));
         }).exceptionally((final Throwable t) -> {
             CriticalCombat.LOG.error("Exception registering reload listeners", t);
             return null;
@@ -82,6 +80,7 @@ public final class PlatformEvents$Fabric implements PlatformEvents {
     }
 
     private static IdentifiableResourceReloadListener wrapReloadListener(
+            final ResourceLocation id,
             final SimplePreparableReloadListener<?> listener) {
         return new IdentifiableResourceReloadListener() {
 
@@ -98,8 +97,7 @@ public final class PlatformEvents$Fabric implements PlatformEvents {
 
             @Override
             public ResourceLocation getFabricId() {
-                return ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID,
-                        listener.getName().toLowerCase());
+                return id;
             }
         };
     }

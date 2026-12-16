@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.client.model.effects;
+package dev.nekotune.critical_combat.client.model.poses;
 
 import javax.annotation.Nullable;
 
@@ -6,15 +6,15 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import dev.nekotune.critical_combat.CCConfig;
-import dev.nekotune.critical_combat.shared.WeaponType;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
-import dev.nekotune.critical_combat.shared.registry.tags.CCItemTags;
+import dev.nekotune.critical_combat.shared.content.registry.tags.CCItemTags;
+import dev.nekotune.critical_combat.shared.definition.WeaponCapability;
 import dev.nekotune.critical_combat.util.Ease;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.level.ItemLike;
 
-public interface FirstPersonSwingAnimations {
+public interface FirstPersonSwingPoses {
 
     /**
      * Returns the swing animation associated with the given item.
@@ -23,24 +23,25 @@ public interface FirstPersonSwingAnimations {
      * @return SwingAnimation, or null if no swing animation is associated with the
      *         given item
      */
-    public static @Nullable FirstPersonSwingAnimation get(final ItemLike item) {
+    public static @Nullable FirstPersonSwingPose get(final ItemLike item) {
         final boolean scoops = CCConfig.TOGGLE_SCOOP_ANIMATION.get()
                 && item.asItem().getDefaultInstance().is(CCItemTags.UPWARDS_KNOCKBACK);
         final CCItem_ ccitem = CCItem_.get(item);
-        final @Nullable WeaponType heldWeaponType = ccitem.getWeaponType();
-        if (heldWeaponType != null) {
-            return switch (heldWeaponType) {
-                case BLADE -> FirstPersonSwingAnimations.SLASH;
-                case LIGHT -> FirstPersonSwingAnimations.QUICK_SLASH;
-                case POLEARM -> FirstPersonSwingAnimations.STAB;
-                default -> scoops ? FirstPersonSwingAnimations.SCOOP : FirstPersonSwingAnimations.WHACK;
+        final @Nullable WeaponCapability heldWeapon = ccitem.getWeaponCapability();
+        if (heldWeapon != null) {
+            return switch (heldWeapon.pose()) {
+                case SLASH -> FirstPersonSwingPoses.SLASH;
+                case QUICK_SLASH -> FirstPersonSwingPoses.QUICK_SLASH;
+                case SPEAR -> FirstPersonSwingPoses.STAB;
+                case TRIDENT -> FirstPersonSwingPoses.STAB;
+                default -> scoops ? FirstPersonSwingPoses.SCOOP : FirstPersonSwingPoses.WHACK;
             };
         }
         return null;
     }
 
     /** Derived from vanilla's default swinging animation */
-    public static FirstPersonSwingAnimation WHACK = (final PoseStack poseStack, final HumanoidArm arm,
+    public static FirstPersonSwingPose WHACK = (final PoseStack poseStack, final HumanoidArm arm,
             final float swingProgress, final float partialTicks) -> {
         final int side = arm == HumanoidArm.RIGHT ? 1 : -1;
         final float exp = Mth.sin(swingProgress * swingProgress * (float) Math.PI);
@@ -59,7 +60,7 @@ public interface FirstPersonSwingAnimations {
     };
 
     // Swings more sideways along the "blade" of the weapon
-    public static FirstPersonSwingAnimation SLASH = (final PoseStack poseStack, final HumanoidArm arm,
+    public static FirstPersonSwingPose SLASH = (final PoseStack poseStack, final HumanoidArm arm,
             final float swingProgress, final float partialTicks) -> {
         final float side = arm == HumanoidArm.RIGHT ? 1f : -1f;
         final float exp = Mth.sin(swingProgress * swingProgress * (float) Math.PI);
@@ -80,7 +81,7 @@ public interface FirstPersonSwingAnimations {
     };
 
     // Like slash, but tuned for weapons without an attack cooldown
-    public static FirstPersonSwingAnimation QUICK_SLASH = (final PoseStack poseStack, final HumanoidArm arm,
+    public static FirstPersonSwingPose QUICK_SLASH = (final PoseStack poseStack, final HumanoidArm arm,
             final float swingProgress, final float partialTicks) -> {
         final float swingDistExp = Mth.sin(swingProgress * swingProgress * (float) Math.PI);
         poseStack.translate(0f, -0.3f * swingDistExp, 0f);
@@ -88,7 +89,7 @@ public interface FirstPersonSwingAnimations {
     };
 
     /** Copied from vanilla's spear stab animation in 1.21.11+ */
-    public static FirstPersonSwingAnimation STAB = (final PoseStack poseStack, final HumanoidArm arm,
+    public static FirstPersonSwingPose STAB = (final PoseStack poseStack, final HumanoidArm arm,
             final float swingProgress, final float partialTicks) -> {
         final float windup = (float) Ease.inOutSine(keyframe(swingProgress, 0f, 0.05f));
         final float thrust = (float) Ease.outBack(keyframe(swingProgress, 0.05f, 0.2f));
@@ -102,7 +103,7 @@ public interface FirstPersonSwingAnimations {
     };
 
     // Whack, but mostly inverted
-    public static FirstPersonSwingAnimation SCOOP = (final PoseStack poseStack, final HumanoidArm arm,
+    public static FirstPersonSwingPose SCOOP = (final PoseStack poseStack, final HumanoidArm arm,
             float swingProgress, final float partialTicks) -> {
         final float flipFlat = (float) Ease.inOutSine(keyframe(swingProgress, 0f, 0.05f));
         final float flipBack = (float) Ease.inOutSine(keyframe(swingProgress, 0.7f, 1f));
@@ -131,7 +132,7 @@ public interface FirstPersonSwingAnimations {
     }
 
     @FunctionalInterface
-    public static interface FirstPersonSwingAnimation {
+    public static interface FirstPersonSwingPose {
         public void applyTransform(final PoseStack poseStack, final HumanoidArm arm,
                 final float swingProgress, final float partialTicks);
     }

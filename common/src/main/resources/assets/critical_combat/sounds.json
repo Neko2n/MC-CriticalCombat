@@ -1,6 +1,6 @@
 {
-    "light_attack": {
-        "subtitle": "subtitles.critical_combat.light_attack",
+    "small_slash": {
+        "subtitle": "subtitles.critical_combat.small_slash",
         "sounds": [
             "minecraft:entity/player/attack/sweep1",
             "minecraft:entity/player/attack/sweep2",
@@ -11,15 +11,15 @@
             "minecraft:entity/player/attack/sweep7"
         ]
     },
-    "light_hit": {
-        "subtitle": "subtitles.critical_combat.light_hit",
+    "small_cut": {
+        "subtitle": "subtitles.critical_combat.small_cut",
         "sounds": [
-            "critical_combat:weapon/blade/hit1",
-            "critical_combat:weapon/blade/hit2"
+            "critical_combat:hit/cut/hit1",
+            "critical_combat:hit/cut/hit2"
         ]
     },
-    "blade_attack": {
-        "subtitle": "subtitles.critical_combat.blade_attack",
+    "slash": {
+        "subtitle": "subtitles.critical_combat.slash",
         "sounds": [
             "minecraft:entity/player/attack/sweep1",
             "minecraft:entity/player/attack/sweep2",
@@ -30,36 +30,48 @@
             "minecraft:entity/player/attack/sweep7"
         ]
     },
-    "blade_hit": {
-        "subtitle": "subtitles.critical_combat.blade_hit",
+    "cut": {
+        "subtitle": "subtitles.critical_combat.cut",
         "sounds": [
-            "critical_combat:weapon/blade/hit1",
-            "critical_combat:weapon/blade/hit2"
+            "critical_combat:hit/cut/hit1",
+            "critical_combat:hit/cut/hit2"
         ]
     },
-    "polearm_attack": {
-        "subtitle": "subtitles.critical_combat.polearm_attack",
+    "spear_thrust": {
+        "subtitle": "subtitles.critical_combat.spear_thrust",
         "sounds": [
             "minecraft:item/spear/attack1",
             "minecraft:item/spear/attack2",
             "minecraft:item/spear/attack3"
         ]
     },
-    "polearm_hit": {
-        "subtitle": "subtitles.critical_combat.polearm_hit",
+    "spear_stab": {
+        "subtitle": "subtitles.critical_combat.spear_stab",
         "sounds": [
             "minecraft:item/spear/hit1",
             "minecraft:item/spear/hit2",
             "minecraft:item/spear/hit3"
         ]
     },
-    "basic_attack": {
-        "subtitle": "subtitles.critical_combat.basic_attack",
+    "basic_swing": {
+        "subtitle": "subtitles.critical_combat.basic_swing",
         "sounds": [
-            "critical_combat:weapon/basic/attack1",
-            "critical_combat:weapon/basic/attack2",
-            "critical_combat:weapon/basic/attack3",
-            "critical_combat:weapon/basic/attack4"
+            "critical_combat:swing/basic/swing1",
+            "critical_combat:swing/basic/swing2",
+            "critical_combat:swing/basic/swing3",
+            "critical_combat:swing/basic/swing4"
+        ]
+    },
+    "heavy_swing": {
+        "subtitle": "subtitles.critical_combat.heavy_swing",
+        "sounds": [
+            "critical_combat:swing/heavy/swing1",
+            "critical_combat:swing/heavy/swing2",
+            "critical_combat:swing/heavy/swing3",
+            "critical_combat:swing/heavy/swing4",
+            "critical_combat:swing/heavy/swing5",
+            "critical_combat:swing/heavy/swing6",
+            "critical_combat:swing/heavy/swing7"
         ]
     },
     "blade_block": {
@@ -70,18 +82,6 @@
             "critical_combat:weapon/blade/block3",
             "critical_combat:weapon/blade/block4",
             "critical_combat:weapon/blade/block5"
-        ]
-    },
-    "heavy_attack": {
-        "subtitle": "subtitles.critical_combat.heavy_attack",
-        "sounds": [
-            "critical_combat:weapon/heavy/attack1",
-            "critical_combat:weapon/heavy/attack2",
-            "critical_combat:weapon/heavy/attack3",
-            "critical_combat:weapon/heavy/attack4",
-            "critical_combat:weapon/heavy/attack5",
-            "critical_combat:weapon/heavy/attack6",
-            "critical_combat:weapon/heavy/attack7"
         ]
     },
     "heavy_charge_swing": {

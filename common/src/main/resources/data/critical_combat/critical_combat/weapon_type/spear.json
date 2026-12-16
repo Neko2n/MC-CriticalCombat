@@ -1,0 +1,9 @@
+{
+    "attack_type": "charge",
+    "effects": {
+        "swing": "critical_combat:spear",
+        "hit": "critical_combat:spear_stab"
+    },
+    "pose": "spear",
+    "can_block": false
+}

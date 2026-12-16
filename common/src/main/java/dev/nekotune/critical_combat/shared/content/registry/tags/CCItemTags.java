@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.shared.registry.tags;
+package dev.nekotune.critical_combat.shared.content.registry.tags;
 
 import dev.nekotune.critical_combat.CriticalCombat;
 import net.minecraft.core.registries.Registries;
@@ -9,7 +9,7 @@ import net.minecraft.world.item.Item;
 /**
  * Custom item tags for {@link CriticalCombat}
  */
-public class CCItemTags {
+public final class CCItemTags {
 
     /**
      * Items which have +50% innate armor piercing.
@@ -19,7 +19,8 @@ public class CCItemTags {
 
     /**
      * Items which deal upwards knockback instead of forwards knockback.
-     * Has special first-person and third-person swinging animations, where it swings upwards.
+     * Has special first-person and third-person swinging animations, where it
+     * swings upwards.
      * Typically for shovels.
      */
     public static final TagKey<Item> UPWARDS_KNOCKBACK = define("upwards_knockback");
@@ -33,5 +34,8 @@ public class CCItemTags {
 
     private static final TagKey<Item> define(final String name) {
         return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID, name));
+    }
+
+    private CCItemTags() {
     }
 }

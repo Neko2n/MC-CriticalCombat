@@ -17,7 +17,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.client.CriticalCombatClient;
-import dev.nekotune.critical_combat.shared.WeaponType;
+import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -139,11 +139,10 @@ public abstract class MinecraftMixin {
             final Player player, final InteractionHand hand,
             final Operation<InteractionResult> original) {
         if (hand == InteractionHand.MAIN_HAND
-                && CCConfig.BLADE_BLOCK_ENABLED.get()
-                && CCConfig.BLADE_BLOCK_PRIORITIZE_OFFHAND.get()
-                && WeaponType.BLADE.contains(player.getMainHandItem().getItem())
+                && CCConfig.WEAPON_BLOCK_PRIORITIZE_OFFHAND.get()
+                && CCItem_.get(player.getMainHandItem().getItem()).canBlock()
                 && !player.getOffhandItem().isEmpty()
-                && !WeaponType.BLADE.contains(player.getOffhandItem().getItem())) {
+                && !CCItem_.get(player.getOffhandItem().getItem()).canBlock()) {
             this.critical_combat$delayedMainhandUse = true;
             return InteractionResult.PASS;
         }

@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.shared;
+package dev.nekotune.critical_combat.shared.definition;
 
 import javax.annotation.Nullable;
 
@@ -7,39 +7,32 @@ import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.client.ClientNetworkHandler;
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.server.ServerNetworkHandler;
-import dev.nekotune.critical_combat.shared.definition.SlashParticleOptions;
-import dev.nekotune.critical_combat.shared.registry.CCSoundEvents;
 import dev.nekotune.critical_combat.util.Effect;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.core.Registry;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public enum HitEffect {
-    LIGHT(new Effect<>(
-            null,
-            new Effect.Sound(CCSoundEvents.LIGHT_HIT, 0.25f, 1.4f, 0.2f))),
-    BLADE(new Effect<>(
-            null,
-            new Effect.Sound(CCSoundEvents.BLADE_HIT, 0.25f, 1f, 0.1f))),
-    POLEARM(new Effect<>(
-            null,
-            new Effect.Sound(CCSoundEvents.POLEARM_HIT, 1f, 1f, 0.1f)));
+public final class HitEffect {
 
-    public static final StreamCodec<ByteBuf, HitEffect> STREAM_CODEC = ByteBufCodecs.idMapper(
-            ByIdMap.continuous(HitEffect::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO),
-            HitEffect::ordinal);
+    public static final ResourceKey<Registry<HitEffect>> REGISTRY_KEY = ResourceKey.createRegistryKey(
+            ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID, "hit_effect"));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, HitEffect> STREAM_CODEC = ByteBufCodecs
+            .registry(REGISTRY_KEY);
 
     private final Effect<SlashParticleOptions> effect;
 
-    private HitEffect(final Effect<SlashParticleOptions> effect) {
+    public HitEffect(final Effect<SlashParticleOptions> effect) {
         this.effect = effect;
     }
 
@@ -91,10 +84,11 @@ public enum HitEffect {
             implements CustomPacketPayload {
         public static final Type<HitFXBroadcastPayload> TYPE = new Type<>(
                 ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID, "hit_fx_broadcast"));
-        public static final StreamCodec<ByteBuf, HitFXBroadcastPayload> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, HitFXBroadcastPayload::hitEntityId,
-                HitEffect.STREAM_CODEC, HitFXBroadcastPayload::hitEffect,
-                HitFXBroadcastPayload::new);
+        public static final StreamCodec<RegistryFriendlyByteBuf, HitFXBroadcastPayload> STREAM_CODEC = StreamCodec
+                .composite(
+                        ByteBufCodecs.VAR_INT, HitFXBroadcastPayload::hitEntityId,
+                        HitEffect.STREAM_CODEC, HitFXBroadcastPayload::hitEffect,
+                        HitFXBroadcastPayload::new);
 
         @Override
         public Type<HitFXBroadcastPayload> type() {

@@ -16,8 +16,9 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
 import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
-import dev.nekotune.critical_combat.shared.WeaponType;
 import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
+import dev.nekotune.critical_combat.shared.content.AttackType;
+import dev.nekotune.critical_combat.shared.definition.WeaponCapability;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import dev.nekotune.critical_combat.shared.extensions.CCPlayer_.SynchedData;
 import net.minecraft.SharedConstants;
@@ -72,8 +73,7 @@ public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
     @Inject(method = "getCurrentItemAttackStrengthDelay", at = @At("HEAD"), cancellable = true)
     public void critical_combat$removeAttackCDForLightWeapons(final CallbackInfoReturnable<Float> cir) {
         final Player player = (Player) (Object) this;
-        if (player.isHolding(stack -> CCItem_.get(stack.getItem()).getWeaponType() == WeaponType.LIGHT)
-                && CCConfig.LIGHT_REMOVE_ATTACK_COOLDOWN.get()) {
+        if (player.isHolding(stack -> CCItem_.get(stack.getItem()).isAttackType(AttackType.SPAM))) {
             cir.setReturnValue(Float.MIN_NORMAL);
         }
     }
@@ -82,10 +82,10 @@ public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
     private boolean critical_combat$changeCritCriteria(final boolean defaultCriteria, final Entity target) {
         final Player player = (Player) (Object) this;
         final CCItem_ ccitem = CCItem_.get(player.getWeaponItem().getItem());
-        final @Nullable WeaponType weaponType = ccitem.getWeaponType();
-        if (weaponType == null)
+        final @Nullable WeaponCapability heldWeapon = ccitem.getWeaponCapability();
+        if (heldWeapon == null)
             return false; // Non-weapons can no longer crit
-        return weaponType.shouldCrit(player, target);
+        return heldWeapon.attackType().shouldCrit(player, target);
     }
 
     @ModifyConstant(method = "disableShield", constant = @Constant(intValue = 100))

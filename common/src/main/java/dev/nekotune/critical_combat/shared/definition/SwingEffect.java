@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.shared;
+package dev.nekotune.critical_combat.shared.definition;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -8,18 +8,17 @@ import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.client.ClientNetworkHandler;
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.server.ServerNetworkHandler;
-import dev.nekotune.critical_combat.shared.definition.SlashParticleOptions;
 import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
-import dev.nekotune.critical_combat.shared.registry.CCParticleTypes;
-import dev.nekotune.critical_combat.shared.registry.CCSoundEvents;
 import dev.nekotune.critical_combat.util.Effect;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.core.Registry;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -28,85 +27,17 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 @ParametersAreNonnullByDefault
-public enum SwingEffect {
-    BASIC(new Effect<>(
-            null,
-            new Effect.Sound(
-                    CCSoundEvents.BASIC_ATTACK,
-                    0.25f,
-                    0.8f,
-                    0.1f))),
-    SLASH(new Effect<>(
-            new Effect.Particle<>(
-                    CCParticleTypes.SLASH,
-                    (options, random) -> new SlashParticleOptions(
-                            options.type(),
-                            options.followEntityId(),
-                            options.flipped(),
-                            options.yaw(),
-                            options.pitch(),
-                            options.roll(),
-                            options.scale(),
-                            options.offset())),
-            new Effect.Sound(
-                    CCSoundEvents.BLADE_ATTACK,
-                    0.25f,
-                    1f,
-                    0.1f))),
-    SMALL_SLASH(new Effect<>(
-            new Effect.Particle<>(
-                    CCParticleTypes.SMALL_SLASH,
-                    (options, random) -> new SlashParticleOptions(
-                            options.type(),
-                            options.followEntityId(),
-                            options.flipped(),
-                            options.yaw(),
-                            options.pitch(),
-                            options.roll() + (float) random.triangle(0D, 10D),
-                            options.scale(),
-                            options.offset().add(
-                                    new Vec3(0f, 0f, -0.1f)))),
-            new Effect.Sound(
-                    CCSoundEvents.LIGHT_ATTACK,
-                    0.25f,
-                    1.4f,
-                    0.1f))),
-    SPEAR(new Effect<>(
-            new Effect.Particle<>(
-                    CCParticleTypes.SPEAR_STAB,
-                    (options, random) -> {
-                        final float f = (options.flipped() ? -1f : 1f);
-                        return new SlashParticleOptions(
-                                options.type(),
-                                options.followEntityId(),
-                                options.flipped(),
-                                options.yaw() - 2f * f,
-                                options.pitch() + 8f,
-                                options.roll() - 80f * f,
-                                options.scale(),
-                                options.offset().add(
-                                        new Vec3(-0.5f * f, 0.1f, 0.2f)));
-                    }),
-            new Effect.Sound(
-                    CCSoundEvents.POLEARM_ATTACK,
-                    1f,
-                    1f,
-                    0.1f))),
-    HEAVY(new Effect<>(
-            null,
-            new Effect.Sound(
-                    CCSoundEvents.HEAVY_ATTACK,
-                    0.25f,
-                    0.8f,
-                    0.1f)));
+public final class SwingEffect {
 
-    public static final StreamCodec<ByteBuf, SwingEffect> STREAM_CODEC = ByteBufCodecs.idMapper(
-            ByIdMap.continuous(SwingEffect::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO),
-            SwingEffect::ordinal);
+    public static final ResourceKey<Registry<SwingEffect>> REGISTRY_KEY = ResourceKey.createRegistryKey(
+            ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID, "swing_effect"));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, SwingEffect> STREAM_CODEC = ByteBufCodecs
+            .registry(REGISTRY_KEY);
 
     private final Effect<SlashParticleOptions> effect;
 
-    private SwingEffect(final Effect<SlashParticleOptions> effect) {
+    public SwingEffect(final Effect<SlashParticleOptions> effect) {
         this.effect = effect;
     }
 
@@ -177,10 +108,11 @@ public enum SwingEffect {
             implements CustomPacketPayload {
         public static final Type<SwingFXBroadcastPayload> TYPE = new Type<>(
                 ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID, "swing_fx_broadcast"));
-        public static final StreamCodec<ByteBuf, SwingFXBroadcastPayload> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, SwingFXBroadcastPayload::entityId,
-                SwingEffect.STREAM_CODEC, SwingFXBroadcastPayload::swingEffect,
-                SwingFXBroadcastPayload::new);
+        public static final StreamCodec<RegistryFriendlyByteBuf, SwingFXBroadcastPayload> STREAM_CODEC = StreamCodec
+                .composite(
+                        ByteBufCodecs.VAR_INT, SwingFXBroadcastPayload::entityId,
+                        SwingEffect.STREAM_CODEC, SwingFXBroadcastPayload::swingEffect,
+                        SwingFXBroadcastPayload::new);
 
         @Override
         public Type<SwingFXBroadcastPayload> type() {

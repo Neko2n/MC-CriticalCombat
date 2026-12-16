@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.shared.ItemStackMixin;
-import dev.nekotune.critical_combat.shared.WeaponType;
-import dev.nekotune.critical_combat.shared.registry.tags.CCItemTags;
+import dev.nekotune.critical_combat.shared.content.AttackType;
+import dev.nekotune.critical_combat.shared.content.registry.tags.CCItemTags;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -104,8 +104,7 @@ public final class CCItemStack_ {
                 cooldownSecs = Math.min(baseCooldownSecs, cooldownSecs * attackSpeed);
                 int cooldownTicks = (int) Math.round(SharedConstants.TICKS_PER_SECOND * cooldownSecs);
                 final CCItem_ ccitem = CCItem_.get(this.stack.getItem());
-                final @Nullable WeaponType weaponType = ccitem.getWeaponType();
-                if (weaponType != WeaponType.LIGHT) {
+                if (!ccitem.isAttackType(AttackType.SPAM)) {
                     cooldownTicks /= 2;
                 }
                 ccplayer.setCombatWearCooldown(cooldownTicks);

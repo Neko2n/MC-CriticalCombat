@@ -7,8 +7,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.datagen.DataGenerator;
-import dev.nekotune.critical_combat.shared.registry.CCItems;
-import dev.nekotune.critical_combat.shared.registry.tags.CCItemTags;
+import dev.nekotune.critical_combat.shared.content.registry.CCItems;
+import dev.nekotune.critical_combat.shared.content.registry.tags.CCItemTags;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.data.tags.TagsProvider;

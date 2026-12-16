@@ -1,0 +1,9 @@
+{
+    "attack_type": "cooldown",
+    "effects": {
+        "swing": "critical_combat:slash",
+        "hit": "critical_combat:cut"
+    },
+    "pose": "slash",
+    "can_block": true
+}

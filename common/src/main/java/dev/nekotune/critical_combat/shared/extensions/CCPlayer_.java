@@ -16,9 +16,8 @@ import dev.nekotune.critical_combat.mixin.minecraft.client.MinecraftMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.shared.PlayerMixin;
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.server.ServerNetworkHandler;
-import dev.nekotune.critical_combat.shared.HitEffect;
-import dev.nekotune.critical_combat.shared.SwingEffect;
-import dev.nekotune.critical_combat.shared.WeaponType;
+import dev.nekotune.critical_combat.shared.content.AttackType;
+import dev.nekotune.critical_combat.shared.definition.WeaponCapability;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponents;
@@ -138,11 +137,10 @@ public final class CCPlayer_ {
         // Drain blocking strength while holding block
         if (this.player.isBlocking()) {
             final @Nullable ItemStack blockingItem = this.blockingTracker.lastBlockItem;
-            final @Nullable WeaponType heldWeaponType = blockingItem != null
-                    ? CCItem_.get(blockingItem.getItem()).getWeaponType()
-                    : null;
-            final float blockingTimerSeconds = heldWeaponType == WeaponType.BLADE
-                    ? CCConfig.BLADE_BLOCK_TIMER.get().floatValue()
+            final boolean isBlade = blockingItem != null
+                    && CCItem_.get(blockingItem.getItem()).canBlock();
+            final float blockingTimerSeconds = isBlade
+                    ? CCConfig.WEAPON_BLOCK_TIMER.get().floatValue()
                     : CCConfig.SHIELD_BLOCK_TIMER.get().floatValue();
             this.blockingTracker.blockingStrengthDrainPerTick = blockingTimerSeconds == 0f
                     ? 0f
@@ -170,22 +168,20 @@ public final class CCPlayer_ {
         if (canAttack) {
             if (target instanceof LivingEntity) {
                 final CCItem_ ccitem = CCItem_.get(this.player.getWeaponItem().getItem());
-                final @Nullable WeaponType heldWeaponType = ccitem.getWeaponType();
-                if (heldWeaponType != null) {
+                final @Nullable WeaponCapability heldWeapon = ccitem
+                        .getWeaponCapability();
+                if (heldWeapon != null) {
 
                     // Accrue heat when attacking mobs with LIGHT-weapons
-                    if (heldWeaponType == WeaponType.LIGHT) {
+                    if (heldWeapon.attackType() == AttackType.SPAM) {
                         float heatGain = CCConfig.HEAT_PER_HIT.get().floatValue();
-                        if (heldWeaponType.shouldCrit(this.player, target))
+                        if (heldWeapon.attackType().shouldCrit(this.player, target))
                             heatGain *= 2f;
                         this.setAttackHeat(Math.clamp(this.getAttackHeat() + heatGain, 0f, 1f));
                     }
 
                     // Play weapon-specific hit effects
-                    final @Nullable HitEffect hitEffect = heldWeaponType.effects.hit();
-                    if (hitEffect != null) {
-                        hitEffect.play(this.player, target);
-                    }
+                    heldWeapon.effects().hit().ifPresent(hitEffect -> hitEffect.play(this.player, target));
                 }
             }
         }
@@ -212,15 +208,12 @@ public final class CCPlayer_ {
     public void swing(final boolean isMining, final CallbackInfoReturnable<Boolean> cir) {
         final ItemStack heldItem = this.player.getMainHandItem();
         final CCItem_ ccitem = CCItem_.get(heldItem.getItem());
-        final @Nullable WeaponType heldWeaponType = ccitem.getWeaponType();
-        if (heldWeaponType != null && !isMining) {
+        final @Nullable WeaponCapability heldWeapon = ccitem.getWeaponCapability();
+        if (heldWeapon != null && !isMining) {
             if (this.swingFXCooldownTicks == 0) {
                 final Level level = this.player.level();
                 this.slashTracker.update(level.getGameTime());
-                final @Nullable SwingEffect swingEffect = heldWeaponType.effects.swing();
-                if (swingEffect != null) {
-                    swingEffect.play(this.player);
-                }
+                heldWeapon.effects().swing().ifPresent(swingEffect -> swingEffect.play(this.player));
                 final boolean isLocalClient = this.player.isLocalPlayer() && level.isClientSide();
                 this.swingFXCooldownTicks = isLocalClient ? 1 : 4;
             }
@@ -256,8 +249,7 @@ public final class CCPlayer_ {
             return;
 
         final CCItem_ ccitem = CCItem_.get(blockingItem.getItem());
-        final @Nullable WeaponType weaponType = ccitem.getWeaponType();
-        if (weaponType == WeaponType.BLADE) {
+        if (ccitem.canBlock()) {
             if (!this.player.level().isClientSide) {
                 this.player.awardStat(Stats.ITEM_USED.get(blockingItem.getItem()));
             }
@@ -470,7 +462,8 @@ public final class CCPlayer_ {
          */
         public boolean canCharge() {
             final Player player = this.ccplayer.player;
-            return WeaponType.HEAVY.contains(player.getMainHandItem().getItem())
+            final CCItem_ ccitem = CCItem_.get(player.getMainHandItem().getItem());
+            return ccitem.isAttackType(AttackType.CHARGE)
                     && !player.isUsingItem()
                     && player.isAlive();
         }

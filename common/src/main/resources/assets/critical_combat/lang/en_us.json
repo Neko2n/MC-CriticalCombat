@@ -2,12 +2,12 @@
     "item.critical_combat.dagger": "Dagger",
     "item.critical_combat.black_shard": "Black Shard",
 
-    "subtitles.critical_combat.light_attack": "Knife slashes",
-    "subtitles.critical_combat.polearm_attack": "Spear jabs",
-    "subtitles.critical_combat.polearm_hit": "Spear hits",
-    "subtitles.critical_combat.blade_attack": "Sword slashes",
-    "subtitles.critical_combat.basic_attack": "Weapon swings",
-    "subtitles.critical_combat.blade_block": "Sword blocks",
+    "subtitles.critical_combat.small_slash": "Small weapon slashes",
+    "subtitles.critical_combat.spear_thrust": "Spear thrusts",
+    "subtitles.critical_combat.spear_stab": "Spear hits",
+    "subtitles.critical_combat.slash": "Weapon slashes",
+    "subtitles.critical_combat.basic_swing": "Weapon swings",
+    "subtitles.critical_combat.blade_block": "Weapon blocks",
     "subtitles.critical_combat.heavy_charge_swing": "Attack charges",
     "subtitles.critical_combat.heavy_charge_crit": "Attack overcharges",
 
@@ -21,23 +21,20 @@
     "config.critical_combat.two_handed_speed": "Two-Handed Attack Speed",
     "config.critical_combat.two_handed_speed.tooltip": "All weapons at or below this attack speed are procedurally assigned to be two-handed. Set to 0 if you'd prefer for only manually tagged items to be two-handed. Set to 4 if you want all items to be two-handed.",
 
-    "config.critical_combat.light_remove_attack_cooldown": "Light Weapons Remove Attack Cooldown",
-    "config.critical_combat.light_remove_attack_cooldown.tooltip": "Whether LIGHT-type weapons (knives, etc.) should have their attack cooldown removed, using a combat system closer to pre-1.9 Minecraft.",
-
     "config.critical_combat.heat_per_hit": "Heat Gained Per Hit",
-    "config.critical_combat.heat_per_hit.tooltip": "The amount of heat (% of total damage dealt with LIGHT-type weapons) that is gained with each successful hit from a LIGHT-type weapon. Set to 0 to disable the heat system.",
+    "config.critical_combat.heat_per_hit.tooltip": "The amount of heat (% of total damage dealt with spam-type weapons) that is gained with each successful hit from a spam-type weapon. Set to 0 to disable the heat system.",
 
     "config.critical_combat.heat_drain": "Heat Loss Per Second",
-    "config.critical_combat.heat_drain.tooltip": "The amount of heat (% of total damage dealt with LIGHT-type weapons) that is lost passively each second.",
+    "config.critical_combat.heat_drain.tooltip": "The amount of heat (% of total damage dealt with spam-type weapons) that is lost passively each second.",
 
     "config.critical_combat.heat_damage_scale": "Heat Damage Reduction",
-    "config.critical_combat.heat_damage_scale.tooltip": "The minimum % of damage dealt with a hit from a LIGHT-type weapon depending on your heat level. At 0.5, light weapons will do 50% damage at 0% heat, scaling up to 100% damage at 100% heat.",
+    "config.critical_combat.heat_damage_scale.tooltip": "The minimum % of damage dealt with a hit from a spam-type weapon depending on your heat level. At 0.5, spam weapons will do 50% damage at 0% heat, scaling up to 100% damage at 100% heat.",
 
     "config.critical_combat.heat_resets_on_hurt": "Heat Resets After Taking Damage",
-    "config.critical_combat.heat_resets_on_hurt.tooltip": "Should heat (% of total damage dealt with LIGHT-type weapons) reset when you take damage.",
+    "config.critical_combat.heat_resets_on_hurt.tooltip": "Should heat (% of total damage dealt with spam-type weapons) reset when you take damage.",
 
     "config.critical_combat.combat_wear_cooldown": "Durability Loss Cooldown",
-    "config.critical_combat.combat_wear_cooldown.tooltip": "The number of seconds after attacking for which durability loss from attacks should be disabled. Helps keep LIGHT-type weapons from melting apart.",
+    "config.critical_combat.combat_wear_cooldown.tooltip": "The number of seconds after attacking for which durability loss from attacks should be disabled. Helps keep spam-type weapons from melting apart.",
 
     "config.critical_combat.can_attack_on_cooldown": "Can Attack During Cooldown",
     "config.critical_combat.can_attack_on_cooldown.tooltip": "Whether you can attack during your attack cooldown. In vanilla, this is true.",
@@ -54,17 +51,14 @@
     "config.critical_combat.hit_particles": "Hit Particles Enabled",
     "config.critical_combat.hit_particles.tooltip": "Whether hitting enemies with weapons should spawn particles.",
 
-    "config.critical_combat.blade_block_enabled": "Blade Blocking Enabled",
-    "config.critical_combat.blade_block_enabled.tooltip": "Whether BLADE-type weapons (swords, etc.) can block attacks by holding right-click.",
+    "config.critical_combat.weapon_block_prioritize_offhand": "Weapon Blocking Prioritizes Offhand",
+    "config.critical_combat.weapon_block_prioritize_offhand.tooltip": "Whether to prioritize using the item held in your offhand over blocking with a weapon.",
 
-    "config.critical_combat.blade_block_prioritize_offhand": "Blade Blocking Prioritizes Offhand",
-    "config.critical_combat.blade_block_prioritize_offhand.tooltip": "Whether to prioritize using the item held in your offhand over blocking with a BLADE-type weapon.",
+    "config.critical_combat.weapon_block_explosions": "Weapon Block Explosions",
+    "config.critical_combat.weapon_block_explosions.tooltip": "Whether blocking with weapons blocks explosions.",
 
-    "config.critical_combat.blades_block_explosions": "Blades Block Explosions",
-    "config.critical_combat.blades_block_explosions.tooltip": "Whether blocking with BLADE-type weapons (swords, etc.) blocks explosions.",
-
-    "config.critical_combat.blade_block_timer": "Blade Block Duration",
-    "config.critical_combat.blade_block_timer.tooltip": "How many seconds you can hold block with BLADE-type weapons before your block becomes \"weak\". Set to 0 for no limit.",
+    "config.critical_combat.weapon_block_timer": "Weapon Block Duration",
+    "config.critical_combat.weapon_block_timer.tooltip": "How many seconds you can hold block with weapons before your block becomes \"weak\". Set to 0 for no limit.",
 
     "config.critical_combat.shield_block_timer": "Shield Block Duration",
     "config.critical_combat.shield_block_timer.tooltip": "How many seconds you can hold block with shields before your block becomes \"weak\". Set to 0 for no limit.",
@@ -76,7 +70,7 @@
     "config.critical_combat.block_cooldown_broken.tooltip": "How long of a cooldown, in seconds, should be applied when your block is broken (eg. when your shield is hit by an axe). In vanilla, this is 5 seconds.",
 
     "config.critical_combat.axes_disable_blocking": "Strong Axes",
-    "config.critical_combat.axes_disable_blocking.tooltip": "Whether axes should be able to break past shields/blades. If set to false, only HEAVY-type weapons can break past shields/blades.",
+    "config.critical_combat.axes_disable_blocking.tooltip": "Whether axes should be able to break past shields/blades. If set to false, only charged attacks can break past shields/blades.",
 
     "config.critical_combat.disable_custom_renderer": "Disable Custom Hand Renderer",
     "config.critical_combat.disable_custom_renderer.tooltip": "Disables the custom first-person hand renderer. Set this to true if you have mods like Punchy! or Hold My Items installed.",

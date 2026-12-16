@@ -5,7 +5,10 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
+import com.mojang.serialization.Codec;
+
 import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 
 /**
  * Class which handles cross-platform logic.
@@ -39,6 +42,26 @@ public final class Platform {
     }
 
     public static interface IPlatformHelper {
+
+        /**
+         * Creates a new registry.
+         * Must only be called during mod initialization.
+         * 
+         * @param key The registry key to create
+         * @return The registry instance
+         */
+        public abstract <T> Registry<T> createRegistry(final ResourceKey<Registry<T>> key);
+
+        /**
+         * Creates a new dynamic registry.
+         * Must only be called during mod initialization.
+         * 
+         * @param key   The registry key to create
+         * @param codec The codec to use for serializing/deserializing objects in the
+         *              registry
+         */
+        public abstract <T> void createDynamicRegistry(final ResourceKey<Registry<T>> key,
+                final Codec<T> codec);
 
         /**
          * Creates a new {@link RegistryProvider} to provide objects to a registry.

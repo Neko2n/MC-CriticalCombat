@@ -1,16 +1,17 @@
 package dev.nekotune.critical_combat.server;
 
+import java.util.Optional;
 import java.util.WeakHashMap;
 
 import javax.annotation.Nullable;
 
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.platform.PlatformNetwork;
-import dev.nekotune.critical_combat.shared.HitEffect.HitFXPayload;
-import dev.nekotune.critical_combat.shared.HitEffect;
-import dev.nekotune.critical_combat.shared.SwingEffect;
-import dev.nekotune.critical_combat.shared.SwingEffect.SwingFXPayload;
-import dev.nekotune.critical_combat.shared.WeaponType;
+import dev.nekotune.critical_combat.shared.definition.HitEffect;
+import dev.nekotune.critical_combat.shared.definition.SwingEffect;
+import dev.nekotune.critical_combat.shared.definition.HitEffect.HitFXPayload;
+import dev.nekotune.critical_combat.shared.definition.SwingEffect.SwingFXPayload;
+import dev.nekotune.critical_combat.shared.definition.WeaponCapability;
 import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
 import dev.nekotune.critical_combat.shared.extensions.CCPlayer_.ChargeTracker.StartChargingPayload;
 import dev.nekotune.critical_combat.shared.extensions.CCPlayer_.ChargeTracker.StopChargingPayload;
@@ -40,15 +41,15 @@ public final class ServerNetworkHandler {
         hitFXRateLimiter.pcall(sender, () -> {
             final ItemStack weaponItem = CCPlayer_.get(sender).player.getWeaponItem();
             final CCItem_ ccitem = CCItem_.get(weaponItem.getItem());
-            final @Nullable WeaponType heldWeaponType = ccitem.getWeaponType();
-            if (heldWeaponType != null) {
-                final HitEffect hitEffect = heldWeaponType.effects.hit();
-                if (hitEffect != null) {
+            final @Nullable WeaponCapability heldWeaponCapability = ccitem.getWeaponCapability();
+            if (heldWeaponCapability != null) {
+                final Optional<HitEffect> hitEffect = heldWeaponCapability.effects().hit();
+                hitEffect.ifPresent(effect -> {
                     final @Nullable Entity hitEntity = sender.serverLevel()
                             .getEntity(payload.hitEntityId());
                     if (hitEntity != null)
-                        hitEffect.play(null, hitEntity);
-                }
+                        effect.play(null, hitEntity);
+                });
             }
         });
     }
@@ -57,12 +58,12 @@ public final class ServerNetworkHandler {
         swingFXRateLimiter.pcall(sender, () -> {
             final ItemStack weaponItem = CCPlayer_.get(sender).player.getWeaponItem();
             final CCItem_ ccitem = CCItem_.get(weaponItem.getItem());
-            final @Nullable WeaponType heldWeaponType = ccitem.getWeaponType();
-            if (heldWeaponType != null) {
-                final SwingEffect swingEffect = heldWeaponType.effects.swing();
-                if (swingEffect != null) {
-                    swingEffect.play(sender);
-                }
+            final @Nullable WeaponCapability heldWeaponCapability = ccitem.getWeaponCapability();
+            if (heldWeaponCapability != null) {
+                final Optional<SwingEffect> swingEffect = heldWeaponCapability.effects().swing();
+                swingEffect.ifPresent(effect -> {
+                    effect.play(sender);
+                });
             }
         });
     }

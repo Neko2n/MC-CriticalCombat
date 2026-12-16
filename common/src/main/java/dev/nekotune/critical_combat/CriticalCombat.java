@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory;
 
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.server.CriticalCombatServer;
-import dev.nekotune.critical_combat.shared.registry.ModRegistries;
+import dev.nekotune.critical_combat.shared.CCRegistriesHelper;
 
 public final class CriticalCombat {
     public static final String MOD_ID = "critical_combat";
@@ -16,12 +16,14 @@ public final class CriticalCombat {
     public static final Logger LOG = LoggerFactory.getLogger(MOD_NAME);
 
     private static final CompletableFuture<Void> MOD_LOADED = new CompletableFuture<>();
+
     public static CompletionStage<Void> onModLoaded() {
         return MOD_LOADED.minimalCompletionStage();
     }
 
     public static void init() {
-        ModRegistries.registerAll();
+        CCRegistriesHelper.createDynamicRegistries();
+        CCRegistriesHelper.registerAll();
         CriticalCombatServer.init();
 
         Platform.get().events().onRegisterCommandsEvent().subscribe(payload -> {

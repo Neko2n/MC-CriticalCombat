@@ -9,8 +9,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.shared.LivingEntityMixin;
-import dev.nekotune.critical_combat.shared.WeaponType;
-import dev.nekotune.critical_combat.shared.registry.CCSoundEvents;
+import dev.nekotune.critical_combat.shared.content.AttackType;
+import dev.nekotune.critical_combat.shared.definition.WeaponCapability;
+import dev.nekotune.critical_combat.shared.content.registry.CCSoundEvents;
 import net.minecraft.SharedConstants;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
@@ -67,23 +68,25 @@ public final class CCLivingEntity_ {
         final Entity attacker = damageSource.getEntity();
         if (attacker instanceof final Player player) {
             final CCItem_ ccitem = CCItem_.get(player.getWeaponItem().getItem());
-            final @Nullable WeaponType heldWeaponType = ccitem.getWeaponType();
+            final @Nullable WeaponCapability heldWeapon = ccitem.getWeaponCapability();
+            if (heldWeapon == null)
+                return;
             final CCPlayer_ ccplayer = CCPlayer_.get(player);
 
             // Scale the knockback of LIGHT-type weapons with the player's heat
-            if (heldWeaponType == WeaponType.LIGHT) {
-                final float maxKbModifier = heldWeaponType.shouldCrit(player, this.entity) ? 1.5f : 1f;
+            if (heldWeapon.attackType() == AttackType.SPAM) {
+                final float maxKbModifier = heldWeapon.attackType().shouldCrit(player, this.entity) ? 1.5f : 1f;
                 final float kbModifier = Mth.map(ccplayer.getAttackHeat(), 0f, 1f, 0.5f, maxKbModifier);
                 cir.setReturnValue(cir.getReturnValue() * kbModifier);
                 return;
             }
 
             // Scale the knockback of HEAVY-type weapons with your attack charge
-            if (heldWeaponType == WeaponType.HEAVY) {
+            if (heldWeapon.attackType() == AttackType.CHARGE) {
                 final float attackCharge = ccplayer.chargeTracker.getAttackCharge();
                 final float maxKbModifier = CCConfig.HEAVY_KNOCKBACK_SCALE.get().floatValue();
                 float kbModifier = Mth.map(Math.max(1f, attackCharge), 1f, 2f, 1f, maxKbModifier);
-                kbModifier *= WeaponType.HEAVY.shouldCrit(player, target) ? 2f : 1f;
+                kbModifier *= heldWeapon.attackType().shouldCrit(player, target) ? 2f : 1f;
                 cir.setReturnValue(cir.getReturnValue() * kbModifier);
                 return;
             }
@@ -100,8 +103,7 @@ public final class CCLivingEntity_ {
             final @Nullable ItemStack weaponItem = source.getWeaponItem();
             if (weaponItem != null) {
                 final CCItem_ ccitem = CCItem_.get(weaponItem.getItem());
-                final @Nullable WeaponType heldWeaponType = ccitem.getWeaponType();
-                if (heldWeaponType == WeaponType.LIGHT) {
+                if (ccitem.isAttackType(AttackType.SPAM)) {
                     final CCPlayer_ ccplayer = CCPlayer_.get(player);
                     final float minDmgScale = CCConfig.HEAT_DAMAGE_SCALE.get().floatValue();
                     return amount * Mth.map(ccplayer.getAttackHeat(), 0f, 1f, minDmgScale, 1f);
@@ -122,8 +124,7 @@ public final class CCLivingEntity_ {
             final @Nullable ItemStack usedWeaponItem = source.getWeaponItem();
             if (usedWeaponItem != null) {
                 final CCItem_ ccitem = CCItem_.get(usedWeaponItem.getItem());
-                final @Nullable WeaponType usedWeaponType = ccitem.getWeaponType();
-                if (usedWeaponType == WeaponType.LIGHT) {
+                if (ccitem.isAttackType(AttackType.SPAM)) {
                     final double attackSpeed;
                     if (source.getEntity() instanceof final LivingEntity attacker) {
                         attackSpeed = Math.max(2D, attacker.getAttributeValue(Attributes.ATTACK_SPEED));
@@ -149,7 +150,7 @@ public final class CCLivingEntity_ {
             case EntityEvent.ATTACK_BLOCKED:
 
                 // Blocking with a blade plays a unique sound
-                if (ccitem.getWeaponType() == WeaponType.BLADE) {
+                if (ccitem.canBlock()) {
                     this.entity.playSound(CCSoundEvents.BLADE_BLOCK.get(), 0.5f,
                             0.8f + this.entity.level().getRandom().nextFloat() * 0.4f);
 
@@ -159,7 +160,7 @@ public final class CCLivingEntity_ {
             case EntityEvent.SHIELD_DISABLED:
 
                 // Blades play unique sounds when their block is disabled
-                if (ccitem.getWeaponType() == WeaponType.BLADE) {
+                if (ccitem.canBlock()) {
                     this.entity.playSound(SoundEvents.ITEM_BREAK, 0.8f,
                             0.8f + this.entity.level().getRandom().nextFloat() * 0.4f);
                     ci.cancel();
@@ -178,7 +179,9 @@ public final class CCLivingEntity_ {
         // their attack speed
         if (this.entity instanceof final Player player) {
             final int scaled = Math.max(1, Math.round(player.getCurrentItemAttackStrengthDelay()));
-            if (CCItem_.get(stack.getItem()).getWeaponType() == WeaponType.POLEARM) {
+            final @Nullable WeaponCapability heldWeapon = CCItem_.get(stack.getItem())
+                    .getWeaponCapability();
+            if (heldWeapon != null && heldWeapon.pose().isDurationScaled) {
                 return scaled;
             }
         }
@@ -225,7 +228,7 @@ public final class CCLivingEntity_ {
 
                 // Apply the damage to your block strength
                 final CCItem_ ccitem = CCItem_.get(blockingItem.getItem());
-                final float damageMod = ccitem.getWeaponType() == WeaponType.BLADE
+                final float damageMod = ccitem.canBlock()
                         ? 0.1f
                         : 0.05f;
                 final float bs = ccplayer.blockingTracker.getBlockingStrength() - (amount * damageMod);
@@ -242,8 +245,8 @@ public final class CCLivingEntity_ {
         // Explosions disable blocking for blades
         final CCItem_ ccitem = CCItem_.get(blockingItem.getItem());
         if (source.is(DamageTypeTags.IS_EXPLOSION)
-                && ccitem.getWeaponType() == WeaponType.BLADE
-                && !CCConfig.BLADES_BLOCK_EXPLOSIONS.get())
+                && ccitem.canBlock()
+                && !CCConfig.WEAPONS_BLOCK_EXPLOSIONS.get())
             return true;
 
         if (source.getDirectEntity() instanceof final LivingEntity attacker) {
@@ -255,10 +258,10 @@ public final class CCLivingEntity_ {
                 return true;
 
             // Heavy weapons disable blocking
-            if (CCItem_.get(weapon.getItem()).getWeaponType() == WeaponType.HEAVY) {
+            if (CCItem_.get(weapon.getItem()).isAttackType(AttackType.CHARGE)) {
                 if (attacker instanceof final Player player) {
                     if (CCConfig.HEAVY_ALWAYS_DISABLES_BLOCK.get()
-                            || WeaponType.HEAVY.shouldCrit(player, attacker))
+                            || AttackType.CHARGE.shouldCrit(player, attacker))
                         return true;
                 } else {
                     return true;

@@ -2,8 +2,6 @@ package dev.nekotune.critical_combat.client.gui;
 
 import java.util.Objects;
 
-import javax.annotation.Nullable;
-
 import org.joml.Matrix4fStack;
 
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -11,8 +9,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 
 import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.mixin.minecraft.client.GuiAccessor;
-import dev.nekotune.critical_combat.shared.WeaponType;
 import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
+import dev.nekotune.critical_combat.shared.content.AttackType;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.AttackIndicatorStatus;
@@ -150,8 +148,7 @@ public class CCCrosshair {
         final CCPlayer_ ccplayer = CCPlayer_.get(localPlayer);
         final float attackStrengthScale = localPlayer.getAttackStrengthScale(0.0F);
         final CCItem_ ccitem = CCItem_.get(localPlayer.getWeaponItem().getItem());
-        final @Nullable WeaponType heldWeaponType = ccitem.getWeaponType();
-        final boolean holdingLightWeapon = heldWeaponType == WeaponType.LIGHT;
+        final boolean holdingLightWeapon = ccitem.isAttackType(AttackType.SPAM);
 
         // LIGHT-type flash feedback
         if (holdingLightWeapon) {

@@ -43,20 +43,21 @@ public final class PlatformEvents$NeoForge implements PlatformEvents {
         return REGISTER_RELOAD_LISTENERS;
     }
 
-    @SubscribeEvent 
+    @SubscribeEvent
     public static void onDatapackSyncEvent(final OnDatapackSyncEvent event) {
-        DATAPACK_SYNC.post(new DatapackSyncEvent$Payload(event.getPlayer()));
+        event.getRelevantPlayers().forEach(player -> {
+            DATAPACK_SYNC.post(new DatapackSyncEvent$Payload(player));
+        });
     }
 
-    @SubscribeEvent 
+    @SubscribeEvent
     public static void onRegisterCommandsEvent(final RegisterCommandsEvent event) {
         REGISTER_COMMANDS.post(new RegisterCommandsEvent$Payload(event.getDispatcher(), event.getBuildContext()));
     }
 
-    @SubscribeEvent 
+    @SubscribeEvent
     public static void onAddReloadListener(final AddReloadListenerEvent event) {
-        REGISTER_RELOAD_LISTENERS.post(new RegisterReloadListenersEvent$Payload(listeners -> {
-            listeners.forEach(event::addListener);
-        }));
+        REGISTER_RELOAD_LISTENERS.post(new RegisterReloadListenersEvent$Payload(
+                (id, factory) -> event.addListener(factory.apply(event.getRegistryAccess()))));
     }
 }

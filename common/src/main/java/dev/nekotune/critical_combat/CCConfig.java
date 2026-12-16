@@ -14,12 +14,6 @@ public class CCConfig {
     public static final ModConfigSpec.ConfigValue<Double> TWO_HANDED_SPEED;
 
     /**
-     * Whether LIGHT-type weapons should use 1.8-inspired combat. (no attack
-     * cooldown)
-     */
-    public static final ModConfigSpec.BooleanValue LIGHT_REMOVE_ATTACK_COOLDOWN;
-
-    /**
      * The amount of "heat" you gain with each successful hit (damage % for LIGHT
      * weapons)
      */
@@ -57,17 +51,14 @@ public class CCConfig {
     /** Whether hitting enemies with weapons should spawn particles */
     public static final ModConfigSpec.BooleanValue HIT_PARTICLES;
 
-    /** Whether you should be able to block with swords */
-    public static final ModConfigSpec.BooleanValue BLADE_BLOCK_ENABLED;
+    /** Whether the offhand should be prioritized over blocking with weapons */
+    public static final ModConfigSpec.BooleanValue WEAPON_BLOCK_PRIORITIZE_OFFHAND;
 
-    /** Whether the offhand should be prioritized over blocking with swords */
-    public static final ModConfigSpec.BooleanValue BLADE_BLOCK_PRIORITIZE_OFFHAND;
+    /** Whether you should be able to block explosions with weapons */
+    public static final ModConfigSpec.BooleanValue WEAPONS_BLOCK_EXPLOSIONS;
 
-    /** Whether you should be able to block explosions with swords */
-    public static final ModConfigSpec.BooleanValue BLADES_BLOCK_EXPLOSIONS;
-
-    /** How long you should be able to hold down block with a sword */
-    public static final ModConfigSpec.ConfigValue<Double> BLADE_BLOCK_TIMER;
+    /** How long you should be able to hold down block with a weapon */
+    public static final ModConfigSpec.ConfigValue<Double> WEAPON_BLOCK_TIMER;
 
     /** How long you should be able to hold down block with a shield */
     public static final ModConfigSpec.ConfigValue<Double> SHIELD_BLOCK_TIMER;
@@ -122,10 +113,6 @@ public class CCConfig {
                 .translation("config.critical_combat.two_handed_speed")
                 .defineInRange("two_handed_speed", 1D, 0D, 4D);
 
-        LIGHT_REMOVE_ATTACK_COOLDOWN = builder
-                .translation("config.critical_combat.light_remove_attack_cooldown")
-                .define("light_remove_attack_cooldown", true);
-
         HEAT_PER_HIT = builder
                 .translation("config.critical_combat.heat_per_hit")
                 .defineInRange("heat_per_hit", 0.15D, 0D, 1D);
@@ -166,21 +153,17 @@ public class CCConfig {
                 .translation("config.critical_combat.hit_particles")
                 .define("hit_particles", true);
 
-        BLADE_BLOCK_ENABLED = builder
-                .translation("config.critical_combat.blade_block_enabled")
-                .define("blade_block_enabled", true);
+        WEAPON_BLOCK_PRIORITIZE_OFFHAND = builder
+                .translation("config.critical_combat.weapon_block_prioritize_offhand")
+                .define("weapon_block_prioritize_offhand", true);
 
-        BLADE_BLOCK_PRIORITIZE_OFFHAND = builder
-                .translation("config.critical_combat.blade_block_prioritize_offhand")
-                .define("blade_block_prioritize_offhand", true);
+        WEAPONS_BLOCK_EXPLOSIONS = builder
+                .translation("config.critical_combat.weapons_block_explosions")
+                .define("weapons_block_explosions", false);
 
-        BLADES_BLOCK_EXPLOSIONS = builder
-                .translation("config.critical_combat.blades_block_explosions")
-                .define("blades_block_explosions", false);
-
-        BLADE_BLOCK_TIMER = builder
-                .translation("config.critical_combat.blade_block_timer")
-                .defineInRange("blade_block_timer", 0.5D, 0D, Float.MAX_VALUE);
+        WEAPON_BLOCK_TIMER = builder
+                .translation("config.critical_combat.weapon_block_timer")
+                .defineInRange("weapon_block_timer", 0.5D, 0D, Float.MAX_VALUE);
 
         SHIELD_BLOCK_TIMER = builder
                 .translation("config.critical_combat.shield_block_timer")

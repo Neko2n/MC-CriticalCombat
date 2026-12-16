@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.shared.registry;
+package dev.nekotune.critical_combat.shared.content.registry;
 
 import java.util.function.Supplier;
 

@@ -4,7 +4,7 @@ import java.util.List;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import dev.nekotune.critical_combat.datagen.DataGenerator;
-import dev.nekotune.critical_combat.shared.registry.CCItems;
+import dev.nekotune.critical_combat.shared.content.registry.CCItems;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;

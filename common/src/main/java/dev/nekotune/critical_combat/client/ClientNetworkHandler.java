@@ -4,12 +4,13 @@ import javax.annotation.Nullable;
 
 import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.platform.Platform;
-import dev.nekotune.critical_combat.shared.HitEffect.HitFXBroadcastPayload;
-import dev.nekotune.critical_combat.shared.SwingEffect.SwingFXBroadcastPayload;
+import dev.nekotune.critical_combat.shared.definition.HitEffect.HitFXBroadcastPayload;
+import dev.nekotune.critical_combat.shared.definition.SwingEffect.SwingFXBroadcastPayload;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_.MappingsBroadcastPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.entity.Entity;
 
 public interface ClientNetworkHandler {
@@ -24,8 +25,12 @@ public interface ClientNetworkHandler {
     }
 
     private static void handleMappingsBroadcastPayload(final MappingsBroadcastPayload payload) {
-        CriticalCombat.LOG.debug("Received WeaponType mappings payload: {}", payload.mappings());
-        CCItem_.setMappings(payload.mappings());
+        CriticalCombat.LOG.debug("Received WeaponCapability mappings payload: {}", payload.mappings());
+        final @Nullable ClientLevel level = Minecraft.getInstance().level;
+        if (level != null) {
+            final RegistryAccess registries = level.registryAccess();
+            CCItem_.setMappings(payload.mappings(), registries);
+        }
     }
 
     private static void handleSwingFXBroadcastPayload(final SwingFXBroadcastPayload payload) {

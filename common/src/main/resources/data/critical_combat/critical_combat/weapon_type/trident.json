@@ -1,0 +1,9 @@
+{
+    "attack_type": "cooldown",
+    "effects": {
+        "swing": "critical_combat:spear",
+        "hit": "critical_combat:spear_stab"
+    },
+    "pose": "trident",
+    "can_block": false
+}

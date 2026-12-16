@@ -1,7 +1,5 @@
 package dev.nekotune.critical_combat.server;
 
-import java.util.Set;
-
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 
@@ -18,7 +16,7 @@ public interface CriticalCombatServer {
         });
 
         Platform.get().events().onRegisterReloadListenersEvent().subscribe(payload -> {
-            payload.consumer().accept(Set.of(WeaponTypeDataManager.get()));
+            payload.registrar().register(WeaponDataManager.ID, WeaponDataManager::new);
         });
     }
 }

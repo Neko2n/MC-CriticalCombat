@@ -1,0 +1,8 @@
+{
+    "attack_type": "charge",
+    "effects": {
+        "swing": "critical_combat:heavy"
+    },
+    "pose": "heavy",
+    "can_block": false
+}

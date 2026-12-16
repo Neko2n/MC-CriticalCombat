@@ -1,10 +1,10 @@
-package dev.nekotune.critical_combat.shared.registry;
+package dev.nekotune.critical_combat.shared.content.registry;
 
 import java.util.function.Supplier;
 
 import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.platform.RegistryProvider;
-import dev.nekotune.critical_combat.shared.definition.DaggerItem;
+import dev.nekotune.critical_combat.shared.definition.item.DaggerItem;
 import dev.nekotune.critical_combat.platform.Platform;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;

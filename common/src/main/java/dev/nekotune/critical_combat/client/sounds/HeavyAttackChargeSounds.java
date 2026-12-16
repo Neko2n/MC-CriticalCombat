@@ -3,7 +3,7 @@ package dev.nekotune.critical_combat.client.sounds;
 import javax.annotation.Nullable;
 
 import dev.nekotune.critical_combat.shared.extensions.CCPlayer_;
-import dev.nekotune.critical_combat.shared.registry.CCSoundEvents;
+import dev.nekotune.critical_combat.shared.content.registry.CCSoundEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 

@@ -1,0 +1,9 @@
+{
+    "attack_type": "spam",
+    "effects": {
+        "swing": "critical_combat:small_slash",
+        "hit": "critical_combat:small_cut"
+    },
+    "pose": "quick_slash",
+    "can_block": false
+}

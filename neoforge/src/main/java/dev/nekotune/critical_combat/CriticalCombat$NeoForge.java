@@ -10,11 +10,8 @@ import net.neoforged.fml.config.ModConfig;
 @Mod(CriticalCombat.MOD_ID)
 public class CriticalCombat$NeoForge {
 
-    static {
-        Platform.init(new PlatformHelper$NeoForge());
-    }
-
     public CriticalCombat$NeoForge(final IEventBus eventBus, final ModContainer container) {
+        Platform.init(new PlatformHelper$NeoForge(eventBus, container));
         container.registerConfig(ModConfig.Type.COMMON, CCConfig.SPEC);
         CriticalCombat.init();
     }

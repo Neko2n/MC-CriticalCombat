@@ -6,7 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
-import dev.nekotune.critical_combat.shared.WeaponType;
+import dev.nekotune.critical_combat.shared.definition.WeaponCapability;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -22,8 +22,8 @@ public final class CCCommands {
             final CommandSourceStack source = context.getSource();
             final ServerPlayer player = source.getPlayerOrException();
             final CCItem_ ccitem = CCItem_.get(player.getMainHandItem().getItem());
-            final WeaponType type = ccitem.getWeaponType();
-            source.sendSuccess(() -> Component.literal("Held weapon type: " + type), false);
+            final WeaponCapability capability = ccitem.getWeaponCapability();
+            source.sendSuccess(() -> Component.literal("Held weapon type: " + capability), false);
             return Command.SINGLE_SUCCESS;
         }
     };
