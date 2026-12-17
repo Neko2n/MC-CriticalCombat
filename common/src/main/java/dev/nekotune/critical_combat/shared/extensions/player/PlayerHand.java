@@ -213,16 +213,15 @@ public final class PlayerHand {
                 return false;
         }
 
-        if (this.interactionHand == InteractionHand.OFF_HAND) {
+        if (this.isOffhand()) {
             if (!this.ccplayer.isOffhandEnabled())
                 return false;
             if (heldWeapon == null || !heldWeapon.canOffhand())
                 return false;
             if (swingType != Swing.Type.ATTACK)
                 return false;
-            final @Nullable PlayerHand.Swing mainhandSwing = this.ccplayer.mainhand.getActiveSwing();
-            if (!isSpamAttack && mainhandSwing != null
-                    && mainhandSwing.getProgress(0f) < 0.5f)
+            final float leniency = this.ccplayer.player.level().isClientSide() ? 0f : 2f;
+            if (this.ccplayer.mainhand.getAttackRecovery(leniency) < 0.6f)
                 return false;
         }
 

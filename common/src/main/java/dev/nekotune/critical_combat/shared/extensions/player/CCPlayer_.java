@@ -201,10 +201,10 @@ public final class CCPlayer_ {
         final boolean isDualWielding = this.isDualWielding();
         final Item mainhandItem = this.mainhand.getItemInHand().getItem();
         final Item offhandItem = this.offhand.getItemInHand().getItem();
+        final @Nullable WeaponCapability mainhandWeapon = CCItem_.get(mainhandItem).asWeapon();
         final @Nullable WeaponCapability offhandWeapon = CCItem_.get(offhandItem).asWeapon();
         final boolean offhandFirst = isDualWielding
-                && offhandWeapon != null
-                && CCItem_.get(mainhandItem).isAttackType(offhandWeapon.attackType())
+                && mainhandWeapon == offhandWeapon
                 && this.dualWieldFlipTicks > 0;
         final PlayerHand tryFirst = offhandFirst
                 ? this.offhand

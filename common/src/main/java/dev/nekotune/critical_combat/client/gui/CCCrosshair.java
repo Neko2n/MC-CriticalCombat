@@ -24,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GameType;
 
 /**
@@ -124,6 +125,7 @@ public class CCCrosshair {
         RenderSystem.defaultBlendFunc();
     }
 
+    // TODO fix indicator for dual wielding
     /**
      * Renders the crosshair's attack indicator to the GUI.
      * Derived from {@link Gui#renderCrosshair}
@@ -148,9 +150,10 @@ public class CCCrosshair {
 
         final float deltaTime = deltaTracker.getRealtimeDeltaTicks() / SharedConstants.TICKS_PER_SECOND;
         final CCPlayer_ ccplayer = CCPlayer_.get(localPlayer);
-        final float attackStrengthScale = localPlayer.getAttackStrengthScale(0.0F);
-        final CCItem_ ccitem = CCItem_.get(localPlayer.getWeaponItem().getItem());
-        final boolean holdingLightWeapon = ccitem.isAttackType(AttackType.SPAM);
+        final float attackStrengthScale = ccplayer.attackStrength();
+        final Item mainhandItem = ccplayer.mainhand.getItemInHand().getItem();
+        final boolean holdingLightWeapon = CCItem_.get(mainhandItem)
+                .isAttackType(AttackType.SPAM);
 
         // LIGHT-type flash feedback
         if (holdingLightWeapon) {
