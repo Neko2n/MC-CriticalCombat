@@ -3,7 +3,9 @@ package dev.nekotune.critical_combat.shared.extensions.player;
 import javax.annotation.Nullable;
 
 import net.minecraft.SharedConstants;
+import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -14,31 +16,36 @@ public final class BlockingStateTracker {
     private static final int REGEN_DELAY_TICKS = 20;
 
     private final CCPlayer_ ccplayer;
+    private final EntityDataAccessor<Float> blockingStrengthAccessor;
     private int blockingTicks = 0;
     private int regenDelayTicks = 0;
-    @Nullable ItemStack lastBlockItem = null;
-    private float blockingStrength = 1f;
+    @Nullable
+    ItemStack lastBlockItem = null;
+    private float blockingStrengthClientTracker = 1f;
     protected float blockingStrengthDrainPerTick = 0f;
 
-    public BlockingStateTracker(final CCPlayer_ ccplayer) {
+    public BlockingStateTracker(final CCPlayer_ ccplayer,
+            final EntityDataAccessor<Float> blockingStrengthAccessor) {
         this.ccplayer = ccplayer;
+        this.blockingStrengthAccessor = blockingStrengthAccessor;
     }
 
     /**
      * @see CCPlayer_#tick
      */
     public void tick() {
-        if (this.ccplayer.player.isBlocking()) {
-            this.lastBlockItem = this.ccplayer.player.getUseItem();
-            this.blockingTicks = this.ccplayer.player.getTicksUsingItem();
+        final Player player = ccplayer.player;
+        if (player.isBlocking()) {
+            this.lastBlockItem = player.getUseItem();
+            this.blockingTicks = player.getTicksUsingItem();
         } else {
             this.lastBlockItem = null;
             this.blockingTicks = 0;
         }
 
-        float blockingStrength = this.ccplayer.player.getEntityData()
-                .get(this.ccplayer.synchedData.blockingStrength());
-        final float delta = blockingStrength - this.blockingStrength;
+        float blockingStrength = player.getEntityData()
+                .get(this.blockingStrengthAccessor);
+        final float delta = blockingStrength - this.blockingStrengthClientTracker;
 
         this.regenDelayTicks++;
         if (delta < 0 || this.blockingStrengthDrainPerTick != 0) {
@@ -47,10 +54,8 @@ public final class BlockingStateTracker {
             blockingStrength += REGEN_PER_SECOND / SharedConstants.TICKS_PER_SECOND;
         }
 
-        blockingStrength = Mth.clamp(blockingStrength - this.blockingStrengthDrainPerTick, 0f, 1f);
-        this.blockingStrength = blockingStrength;
-        if (!ccplayer.player.level().isClientSide)
-            ccplayer.player.getEntityData().set(ccplayer.synchedData.blockingStrength(), blockingStrength);
+        final float unclamped = blockingStrength - this.blockingStrengthDrainPerTick;
+        this.setBlockingStrength(unclamped);
     }
 
     /**
@@ -81,7 +86,21 @@ public final class BlockingStateTracker {
      * @return The strength of the player's block, in the bounds [0, 1].
      */
     public float getBlockingStrength() {
-        return this.blockingStrength;
+        return this.blockingStrengthClientTracker;
+    }
+
+    /**
+     * Sets the strength of the player's block.
+     * 
+     * @param strength The strength value to set
+     * @implNote <code>strength</code> is clamped between [0, 1]
+     */
+    public void setBlockingStrength(float strength) {
+        strength = Mth.clamp(strength, 0f, 1f);
+        final Player player = this.ccplayer.player;
+        this.blockingStrengthClientTracker = strength;
+        if (!player.level().isClientSide)
+            player.getEntityData().set(this.blockingStrengthAccessor, strength);
     }
 
     /**

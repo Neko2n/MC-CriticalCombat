@@ -8,6 +8,7 @@ import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -18,11 +19,14 @@ import net.minecraft.world.entity.player.Player;
 public final class AttackChargeTracker {
 
     private final CCPlayer_ ccplayer;
+    private final EntityDataAccessor<Boolean> isChargingAccessor;
     private boolean isChargingClientTracker = false;
     private float charge = 0f;
 
-    public AttackChargeTracker(final CCPlayer_ ccplayer) {
+    public AttackChargeTracker(final CCPlayer_ ccplayer,
+            final EntityDataAccessor<Boolean> isChargingAccessor) {
         this.ccplayer = ccplayer;
+        this.isChargingAccessor = isChargingAccessor;
     }
 
     /**
@@ -32,8 +36,7 @@ public final class AttackChargeTracker {
         final Player player = this.ccplayer.player;
         if (player.isLocalPlayer())
             return this.isChargingClientTracker;
-        return player.getEntityData()
-                .get(this.ccplayer.synchedData.isCharging());
+        return player.getEntityData().get(this.isChargingAccessor);
     }
 
     /**
@@ -85,12 +88,12 @@ public final class AttackChargeTracker {
     public void start() {
         if (ccplayer.attackCharge.isCharging())
             return;
-        if (this.ccplayer.player.isLocalPlayer()) {
+        final Player player = this.ccplayer.player;
+        if (player.isLocalPlayer()) {
             Platform.get().network().sendToServer(new StartChargingPayload());
             this.isChargingClientTracker = true;
-        } else if (!this.ccplayer.player.level().isClientSide) {
-            this.ccplayer.player.getEntityData()
-                    .set(this.ccplayer.synchedData.isCharging(), true);
+        } else if (!player.level().isClientSide) {
+            player.getEntityData().set(this.isChargingAccessor, true);
         }
     }
 
@@ -102,12 +105,12 @@ public final class AttackChargeTracker {
     public void stop() {
         if (!ccplayer.attackCharge.isCharging())
             return;
-        if (this.ccplayer.player.isLocalPlayer()) {
+        final Player player = this.ccplayer.player;
+        if (player.isLocalPlayer()) {
             Platform.get().network().sendToServer(new StopChargingPayload());
             this.isChargingClientTracker = false;
-        } else if (!this.ccplayer.player.level().isClientSide) {
-            this.ccplayer.player.getEntityData()
-                    .set(this.ccplayer.synchedData.isCharging(), false);
+        } else if (!player.level().isClientSide) {
+            player.getEntityData().set(this.isChargingAccessor, false);
         }
     }
 

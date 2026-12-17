@@ -78,6 +78,12 @@ public final class CCSwingEffects {
                     null,
                     new Effect.Sound(CCSoundEvents.HEAVY_SWING, 0.25f, 0.8f, 0.1f))));
 
+    public static final Supplier<SwingEffect> DRILL = SWING_EFFECTS.define("drill", () -> new SwingEffect(
+            new Effect<>(
+                    null,
+                    // TODO drill sounds
+                    new Effect.Sound(CCSoundEvents.SMALL_SLASH, 0.25f, 0.8f, 0.1f))));
+
     private CCSwingEffects() {
     }
 }

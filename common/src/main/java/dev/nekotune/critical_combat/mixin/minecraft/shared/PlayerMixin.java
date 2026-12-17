@@ -13,6 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
@@ -21,13 +23,16 @@ import dev.nekotune.critical_combat.shared.definition.WeaponCapability;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
 import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_.SynchedData;
+import dev.nekotune.critical_combat.shared.extensions.player.PlayerHand;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -70,6 +75,22 @@ public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
         this.critical_combat$playerExtension.hurt(source, amount, cir);
     }
 
+    @Inject(method = "getWeaponItem", at = @At("HEAD"), cancellable = true)
+    private void critical_combat$overrideWeaponItem(final CallbackInfoReturnable<ItemStack> cir) {
+        final PlayerHand attackingHand = this.critical_combat$playerExtension.attackingHand();
+        if (attackingHand != null)
+            cir.setReturnValue(attackingHand.getItemInHand());
+    }
+
+    @WrapOperation(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAttributeValue(Lnet/minecraft/core/Holder;)D"))
+    private double critical_combat$useHandAttributes(final Player player,
+            final Holder<Attribute> attribute, final Operation<Double> original) {
+        final @Nullable PlayerHand hand = this.critical_combat$playerExtension.attackingHand();
+        return hand != null
+                ? hand.getAttributeValue(attribute)
+                : original.call(player, attribute);
+    }
+
     @Inject(method = "getCurrentItemAttackStrengthDelay", at = @At("HEAD"), cancellable = true)
     public void critical_combat$removeAttackCDForLightWeapons(final CallbackInfoReturnable<Float> cir) {
         final Player player = (Player) (Object) this;
@@ -106,15 +127,17 @@ public abstract class PlayerMixin implements ClassExtensionMixin<CCPlayer_> {
     }
 
     @ModifyExpressionValue(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAttackStrengthScale(F)F"))
-    private float critical_combat$ignoreCooldownForHeavy(final float original) {
+    private float critical_combat$overrideAttackStrength(final float original) {
         return this.critical_combat$playerExtension.attackCharge.canCharge()
                 ? 1f
-                : original;
+                : this.critical_combat$playerExtension.attackingHand() != null
+                        ? this.critical_combat$playerExtension.attackStrength()
+                        : original;
     }
 
     @Inject(method = "attack", at = @At("RETURN"))
-    private void critical_combat$spendAttackCharge(final Entity target,
+    private void critical_combat$endAttack(final Entity target,
             final CallbackInfo ci) {
-        this.critical_combat$playerExtension.attackCharge.stop();
+        this.critical_combat$playerExtension.endAttack();
     }
 }

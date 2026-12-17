@@ -10,7 +10,6 @@ import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.client.MinecraftMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.shared.PlayerMixin;
-import dev.nekotune.critical_combat.shared.content.AttackType;
 import dev.nekotune.critical_combat.shared.definition.WeaponCapability;
 import dev.nekotune.critical_combat.shared.extensions.CCItemStack_;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
@@ -24,10 +23,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.HitResult;
 
 /**
  * Extended logic appended to Player entities.
@@ -36,6 +34,8 @@ import net.minecraft.world.phys.HitResult;
  */
 @ParametersAreNonnullByDefault
 public final class CCPlayer_ {
+
+    public static final int DUAL_WIELD_FLIP_WINDOW_TICKS = 10;
 
     /**
      * @see PlayerMixin#critical_combat$hookDefineSynchedData
@@ -58,20 +58,26 @@ public final class CCPlayer_ {
     }
 
     public final Player player;
-    public final SynchedData synchedData;
 
-    public final SlashDirectionTracker slashDirection = new SlashDirectionTracker(this);
-    public final BlockingStateTracker blockingState = new BlockingStateTracker(this);
-    public final AttackChargeTracker attackCharge = new AttackChargeTracker(this);
-    public final AttackHeatTracker attackHeat = new AttackHeatTracker(this);
+    public final BlockingStateTracker blockingState;
+    public final AttackHeatTracker attackHeat;
+    public final AttackChargeTracker attackCharge;
     public final PlayerHand mainhand = new PlayerHand(this, InteractionHand.MAIN_HAND);
     public final PlayerHand offhand = new PlayerHand(this, InteractionHand.OFF_HAND);
 
     private int combatWearCooldownTicks = 0;
+    private int dualWieldFlipTicks = 0;
+    private InteractionHand lastSwingHand = InteractionHand.MAIN_HAND;
+    private @Nullable PlayerHand pendingAttackHand = null;
+    private @Nullable PlayerHand attackingHand = null;
+    private float attackStrength = 1f;
 
     public CCPlayer_(final Player player, final SynchedData synchedData) {
         this.player = player;
-        this.synchedData = synchedData;
+
+        this.blockingState = new BlockingStateTracker(this, synchedData.blockingStrength());
+        this.attackHeat = new AttackHeatTracker(this, synchedData.attackHeat());
+        this.attackCharge = new AttackChargeTracker(this, synchedData.isCharging());
     }
 
     /**
@@ -89,9 +95,42 @@ public final class CCPlayer_ {
         return true;
     }
 
-    public boolean canAttack() {
-        return CCConfig.CAN_ATTACK_ON_COOLDOWN.get()
-                || player.getAttackStrengthScale(0f) >= 0.8f;
+    public boolean canSwing(final PlayerHand.Swing.Type swingType) {
+        return this.mainhand.canSwing(swingType)
+                || this.offhand.canSwing(swingType);
+    }
+
+    public boolean isDualWielding() {
+        final Item offhandItem = this.player.getOffhandItem().getItem();
+        final @Nullable WeaponCapability offhandWeapon = CCItem_.get(offhandItem).asWeapon();
+        return this.isOffhandEnabled()
+                && offhandWeapon != null
+                && offhandWeapon.canOffhand();
+    }
+
+    public InteractionHand lastSwingHand() {
+        return this.lastSwingHand;
+    }
+
+    public @Nullable PlayerHand attackingHand() {
+        return this.attackingHand;
+    }
+
+    public float attackStrength() {
+        return this.attackStrength;
+    }
+
+    /**
+     * @see PlayerHand#swing
+     */
+    public void startAttack(final PlayerHand hand, final float strength) {
+        this.pendingAttackHand = hand;
+        this.attackStrength = strength;
+    }
+
+    public void endAttack() {
+        this.attackCharge.stop();
+        this.attackingHand = null;
     }
 
     /**
@@ -99,12 +138,13 @@ public final class CCPlayer_ {
      */
     public void tick(final CallbackInfo ci) {
         this.blockingState.tick();
-        this.attackCharge.tick();
         this.attackHeat.tick();
+        this.attackCharge.tick();
         this.mainhand.tick();
         this.offhand.tick();
 
         this.combatWearCooldownTicks = Math.max(this.combatWearCooldownTicks - 1, 0);
+        this.dualWieldFlipTicks = Math.max(this.dualWieldFlipTicks - 1, 0);
 
         // Drain blocking strength while holding block
         if (this.player.isBlocking()) {
@@ -126,37 +166,16 @@ public final class CCPlayer_ {
      * @see PlayerMixin#critical_combat$hookAttack
      */
     public void attack(final Entity target, final CallbackInfo ci) {
-        final boolean notReady = this.attackCharge.canCharge()
-                ? this.attackCharge.get(0f) < 0.8f
-                : !CCConfig.CAN_ATTACK_ON_COOLDOWN.get()
-                        && this.player.getAttackStrengthScale(0f) < 0.8f;
-        if (notReady) {
+        if (this.player.isAutoSpinAttack())
+            return;
+        final PlayerHand attackingHand = this.pendingAttackHand;
+        if (attackingHand == null) {
             ci.cancel();
             return;
         }
-
-        final boolean canAttack = target.isAttackable()
-                && !target.skipAttackInteraction(this.player);
-        if (canAttack) {
-            if (target instanceof LivingEntity) {
-                final CCItem_ ccitem = CCItem_.get(this.player.getWeaponItem().getItem());
-                final @Nullable WeaponCapability heldWeapon = ccitem
-                        .asWeapon();
-                if (heldWeapon != null) {
-
-                    // Accrue heat when attacking mobs with LIGHT-weapons
-                    if (heldWeapon.attackType() == AttackType.SPAM) {
-                        float heatGain = CCConfig.HEAT_PER_HIT.get().floatValue();
-                        if (heldWeapon.attackType().shouldCrit(this.player, target))
-                            heatGain *= 2f;
-                        this.attackHeat.add(heatGain);
-                    }
-
-                    // Play weapon-specific hit effects
-                    heldWeapon.effects().hit().ifPresent(hitEffect -> hitEffect.play(this.player, target));
-                }
-            }
-        }
+        this.attackingHand = attackingHand;
+        this.pendingAttackHand = null;
+        attackingHand.onAttack(target);
     }
 
     /**
@@ -169,24 +188,48 @@ public final class CCPlayer_ {
 
         // Reset heat when you take damage
         if (cir.getReturnValue()) {
-            if (CCConfig.HEAT_RESETS_ON_HURT.get())
+            if (CCConfig.HEAT_RESETS_ON_HURT.get()) {
                 this.attackHeat.set(0f);
+            }
         }
     }
 
     /**
      * @see MinecraftMixin#critical_combat$hookSwing
      */
-    public void trySwing(final HitResult.Type swingType) {
-        final @Nullable InteractionHand swung = this.mainhand.trySwing(swingType)
-                ? InteractionHand.MAIN_HAND
-                : this.offhand.trySwing(swingType)
-                        ? InteractionHand.OFF_HAND
-                        : null;
-        if (swung != null) {
-            final long now = this.player.level().getGameTime();
-            this.slashDirection.update(swung, now);
+    public boolean trySwing(final PlayerHand.Swing.Type swingType) {
+        final boolean isDualWielding = this.isDualWielding();
+        final Item mainhandItem = this.mainhand.getItemInHand().getItem();
+        final Item offhandItem = this.offhand.getItemInHand().getItem();
+        final @Nullable WeaponCapability offhandWeapon = CCItem_.get(offhandItem).asWeapon();
+        final boolean offhandFirst = isDualWielding
+                && offhandWeapon != null
+                && CCItem_.get(mainhandItem).isAttackType(offhandWeapon.attackType())
+                && this.dualWieldFlipTicks > 0;
+        final PlayerHand tryFirst = offhandFirst
+                ? this.offhand
+                : this.mainhand;
+        final PlayerHand trySecond = offhandFirst
+                ? this.mainhand
+                : this.offhand;
+        InteractionHand swingHand = tryFirst.interactionHand;
+        boolean success = tryFirst.trySwing(swingType);
+        if (!success) {
+            success = trySecond.trySwing(swingType);
+            swingHand = trySecond.interactionHand;
         }
+        if (!success)
+            return false;
+        if (isDualWielding) {
+            this.dualWieldFlipTicks = swingHand == InteractionHand.OFF_HAND
+                    ? 0
+                    : Mth.ceil(this.mainhand.getCurrentItemAttackStrengthDelay()) + DUAL_WIELD_FLIP_WINDOW_TICKS;
+        }
+        return true;
+    }
+
+    public void setLastSwingHand(final InteractionHand hand) {
+        this.lastSwingHand = hand;
     }
 
     /**

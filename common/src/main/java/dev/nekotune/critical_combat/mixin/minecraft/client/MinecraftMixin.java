@@ -19,12 +19,14 @@ import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.client.CriticalCombatClient;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
+import dev.nekotune.critical_combat.shared.extensions.player.PlayerHand;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -38,39 +40,45 @@ public abstract class MinecraftMixin {
     @Unique
     private boolean critical_combat$releasingChargeAttack = false;
 
-    /**
-     * Prevent attacking while on cooldown.
-     */
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void critical_combat$preventAttacksDuringCooldown(final CallbackInfoReturnable<Boolean> cir) {
         final Minecraft minecraft = Minecraft.getInstance();
         final LocalPlayer player = Objects.requireNonNull(minecraft.player);
         final CCPlayer_ ccplayer = CCPlayer_.get(player);
 
-        // Cannot attack while charging up a heavy attack
         if (ccplayer.attackCharge.canCharge()) {
             if (!this.critical_combat$releasingChargeAttack)
                 cir.setReturnValue(false);
             return;
         }
 
-        // Cannot attack while your attack is on cooldown
-        if (!ccplayer.canAttack()) {
+        if (!ccplayer.canSwing(PlayerHand.Swing.Type.ATTACK)) {
             cir.setReturnValue(false);
             return;
         }
     }
 
+    @WrapOperation(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;attack(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;)V"))
+    private void critical_combat$swingBeforeAttack(final MultiPlayerGameMode gameMode,
+            final Player player, final Entity target, final Operation<Void> original) {
+        if (CCPlayer_.get(player).trySwing(PlayerHand.Swing.Type.ATTACK))
+            original.call(gameMode, player, target);
+    }
+
     /**
-     * Hook up {@link CCPlayer_#swing}
+     * Hook up {@link CCPlayer_#trySwing}
      */
     @WrapOperation(method = { "startAttack",
             "continueAttack" }, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;)V"))
     private void critical_combat$hookSwing(final LocalPlayer player, final InteractionHand hand,
             final Operation<Void> original) {
-        final HitResult target = Minecraft.getInstance().hitResult;
-        if (target != null)
-            CCPlayer_.get(player).trySwing(target.getType());
+        final @Nullable HitResult target = Minecraft.getInstance().hitResult;
+        if (target != null
+                // Swings at entities are handled in swingBeforeAttack
+                && target.getType() != HitResult.Type.ENTITY) {
+            final var swingType = PlayerHand.Swing.Type.fromHitResult(target.getType());
+            CCPlayer_.get(player).trySwing(swingType);
+        }
         original.call(player, hand);
     }
 
@@ -89,7 +97,7 @@ public abstract class MinecraftMixin {
             return;
         }
         if (isHeld) {
-            if (!isCharging && ccplayer.canAttack())
+            if (!isCharging && ccplayer.mainhand.isAttackRecovered())
                 ccplayer.attackCharge.start();
             ci.cancel(); // Disable mining while charging up a heavy attack
         } else if (isCharging) {

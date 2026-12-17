@@ -72,9 +72,6 @@ public class CCConfig {
     /** Whether axes should disable blocking, or only HEAVY-type weapons */
     public static final ModConfigSpec.BooleanValue AXES_DISABLE_BLOCKING;
 
-    /** Disables the custom first-person hand renderer */
-    public static final ModConfigSpec.BooleanValue DISABLE_CUSTOM_RENDERER;
-
     /** Whether items which deal upwards knockback (shovels) should "scoop" */
     public static final ModConfigSpec.BooleanValue TOGGLE_SCOOP_ANIMATION;
 
@@ -180,10 +177,6 @@ public class CCConfig {
         AXES_DISABLE_BLOCKING = builder
                 .translation("config.critical_combat.axes_disable_blocking")
                 .define("axes_disable_blocking", true);
-
-        DISABLE_CUSTOM_RENDERER = builder
-                .translation("config.critical_combat.disable_custom_renderer")
-                .define("disable_custom_renderer", false);
 
         TOGGLE_SCOOP_ANIMATION = builder
                 .translation("config.critical_combat.toggle_scoop_animation")

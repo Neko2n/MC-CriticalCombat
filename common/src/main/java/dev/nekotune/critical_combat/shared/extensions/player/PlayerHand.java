@@ -2,14 +2,18 @@ package dev.nekotune.critical_combat.shared.extensions.player;
 
 import javax.annotation.Nullable;
 
+import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.client.ClientNetworkHandler;
+import dev.nekotune.critical_combat.client.model.CCItemInHandRenderer_;
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.server.ServerNetworkHandler;
+import dev.nekotune.critical_combat.shared.content.AttackType;
 import dev.nekotune.critical_combat.shared.definition.WeaponCapability;
+import dev.nekotune.critical_combat.shared.extensions.CCItemStack_;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.Holder;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -17,23 +21,32 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
 
 public final class PlayerHand {
 
-    private final CCPlayer_ ccplayer;
-    private final InteractionHand hand;
-    private float attackStrengthDelay = 0f;
+    public final CCPlayer_ ccplayer;
+    public final InteractionHand interactionHand;
     private int equipTicker = 0;
+    private float attackRecovery = 1f;
     private ItemStack lastHeldItem = ItemStack.EMPTY;
     private @Nullable Swing activeSwing = null;
+    private ItemStack lastSwingItem = ItemStack.EMPTY;
+    private int ticksSinceLastSwing = 0;
+    private boolean lastSwingWasFlipped = false;
     private int swingFXCooldownTicks = 0;
 
     public PlayerHand(final CCPlayer_ ccplayer, final InteractionHand hand) {
         this.ccplayer = ccplayer;
-        this.hand = hand;
+        this.interactionHand = hand;
     }
 
     /**
@@ -41,12 +54,14 @@ public final class PlayerHand {
      */
     public void tick() {
         this.equipTicker++;
-        final ItemStack heldItem = this.ccplayer.player.getItemInHand(this.hand);
-        if (!PlayerHand.sameItemIgnoreDurability(heldItem, this.lastHeldItem)) {
+        final ItemStack heldItem = this.getItemInHand();
+        if (!CCItemStack_.sameItemIgnoreDurability(heldItem, this.lastHeldItem)) {
             this.equipTicker = 0;
+            this.attackRecovery = 1f;
             this.lastHeldItem = heldItem;
+        } else {
+            this.attackRecovery = this.getAttackRecovery(1f);
         }
-        this.attackStrengthDelay = this.ccplayer.player.getCurrentItemAttackStrengthDelay();
 
         final @Nullable Swing swing = this.getActiveSwing();
         if (swing != null) {
@@ -56,23 +71,162 @@ public final class PlayerHand {
             }
         }
 
+        this.ticksSinceLastSwing++;
         this.swingFXCooldownTicks = Math.max(this.swingFXCooldownTicks - 1, 0);
+    }
+
+    public boolean isOffhand() {
+        return this.interactionHand == InteractionHand.OFF_HAND;
+    }
+
+    /**
+     * @return The item the player is currently holding in this hand
+     */
+    public ItemStack getItemInHand() {
+        return this.ccplayer.player.getItemInHand(this.interactionHand);
+    }
+
+    /**
+     * @return The attack strength delay of the currently held item, in partial
+     *         ticks.
+     */
+    public float getCurrentItemAttackStrengthDelay() {
+        final ItemStack heldItem = this.ccplayer.player.getItemInHand(this.interactionHand);
+        if (CCItem_.get(heldItem.getItem()).isAttackType(AttackType.SPAM))
+            return Float.MIN_NORMAL;
+        return (float) (1f / this.getAttributeValue(Attributes.ATTACK_SPEED) * 20f);
+    }
+
+    /**
+     * Gets the current value of the given attribute for this hand.
+     *
+     * @param attribute The attribute to read
+     * @return The attribute's value, or 0 if the player doesn't have the attribute
+     * @implNote Includes modifiers from other sources, like status effects and
+     *           armor.
+     */
+    public double getAttributeValue(final Holder<Attribute> attribute) {
+        final Player player = this.ccplayer.player;
+        if (this.interactionHand == InteractionHand.MAIN_HAND)
+            return player.getAttributeValue(attribute);
+
+        final @Nullable AttributeInstance instance = player.getAttributes().getInstance(attribute);
+        if (instance == null)
+            return 0D;
+        final AttributeInstance copy = new AttributeInstance(attribute, $ -> {
+        });
+        copy.replaceFrom(instance);
+        player.getMainHandItem().forEachModifier(EquipmentSlot.MAINHAND, (other, modifier) -> {
+            if (other.value() == attribute.value())
+                copy.removeModifier(modifier.id());
+        });
+        player.getItemInHand(this.interactionHand).forEachModifier(EquipmentSlot.MAINHAND, (other, modifier) -> {
+            if (other.value() == attribute.value()) {
+                copy.removeModifier(modifier.id());
+                copy.addTransientModifier(modifier);
+            }
+        });
+        return copy.getValue();
+    }
+
+    /**
+     * @return The progress of recovering from a non-mining swing,
+     *         in the range of 0-1.
+     */
+    public float getAttackRecovery(final float adjustTicks) {
+        final float delta = adjustTicks / this.getCurrentItemAttackStrengthDelay();
+        return Math.clamp(this.attackRecovery + delta, 0f, 1f);
     }
 
     /**
      * @return The progress of equipping a new item, in the range of 0-1.
      */
     public float getEquipProgress(final float adjustTicks) {
-        return Mth.clamp(((float) this.equipTicker + adjustTicks) / this.attackStrengthDelay, 0.0f, 1.0f);
+        final float d = this.getCurrentItemAttackStrengthDelay();
+        return Mth.clamp(((float) this.equipTicker + adjustTicks) / d, 0.0f, 1.0f);
     }
 
-    protected static boolean sameItemIgnoreDurability(final ItemStack a, final ItemStack b) {
-        if (!ItemStack.isSameItem(a, b))
-            return false;
-        final ItemStack a2 = a.copy(), b2 = b.copy();
-        a2.remove(DataComponents.DAMAGE);
-        b2.remove(DataComponents.DAMAGE);
-        return ItemStack.matches(a2, b2);
+    /**
+     * @return Whether the hand has recovered from an attack.
+     */
+    public boolean isAttackRecovered() {
+        final float leniency = this.ccplayer.player.level().isClientSide() ? 0f : 2f;
+        return CCConfig.CAN_ATTACK_ON_COOLDOWN.get()
+                || this.getAttackRecovery(leniency) >= 0.79f;
+    }
+
+    public void onAttack(final Entity target) {
+        final CCPlayer_ ccplayer = this.ccplayer;
+        final Player player = ccplayer.player;
+
+        if (target instanceof LivingEntity) {
+            final CCItem_ ccitem = CCItem_.get(player.getWeaponItem().getItem());
+            final @Nullable WeaponCapability heldWeapon = ccitem
+                    .asWeapon();
+            if (heldWeapon != null) {
+
+                // Accrue heat when attacking mobs with LIGHT-weapons
+                if (heldWeapon.attackType() == AttackType.SPAM) {
+                    float heatGain = CCConfig.HEAT_PER_HIT.get().floatValue();
+                    if (heldWeapon.attackType().shouldCrit(player, target))
+                        heatGain *= 2f;
+                    this.ccplayer.attackHeat.add(heatGain);
+                }
+
+                // Play weapon-specific hit effects
+                heldWeapon.effects().hit().ifPresent(hitEffect -> hitEffect.play(player, target));
+            }
+        }
+    }
+
+    /**
+     * Checks if the hand can swing.
+     * 
+     * @param swingType The type of swing / what's being swung at
+     * @return Whether the hand can swing
+     */
+    public boolean canSwing(final Swing.Type swingType) {
+        if (swingType == Swing.Type.ATTACK) {
+            if (!this.isOffhand()
+                    && this.ccplayer.attackCharge.canCharge()
+                    && this.ccplayer.attackCharge.get(0f) < 0.8f)
+                return false;
+            if (!this.isAttackRecovered())
+                return false;
+            final float leniency = this.ccplayer.player.level().isClientSide() ? 0f : 2f;
+            if (this.getEquipProgress(leniency) <= 0.79f)
+                return false;
+        }
+
+        final ItemStack heldItem = this.getItemInHand();
+        final CCItem_ ccitem = CCItem_.get(heldItem.getItem());
+        final @Nullable WeaponCapability heldWeapon = ccitem.asWeapon();
+
+        final boolean isSpamAttack = heldWeapon != null
+                && heldWeapon.attackType() == AttackType.SPAM
+                && swingType == Swing.Type.ATTACK;
+
+        final @Nullable Swing active = this.getActiveSwing();
+        if (active != null && !isSpamAttack) {
+            if (this.ccplayer.isDualWielding()
+                    || active.getProgress(1f) < 0.5f)
+                return false;
+        }
+
+        if (this.interactionHand == InteractionHand.OFF_HAND) {
+            if (!this.ccplayer.isOffhandEnabled())
+                return false;
+            if (heldWeapon == null || !heldWeapon.canOffhand())
+                return false;
+            if (swingType != Swing.Type.ATTACK)
+                return false;
+            final @Nullable PlayerHand.Swing mainhandSwing = this.ccplayer.mainhand.getActiveSwing();
+            if (!isSpamAttack && mainhandSwing != null
+                    && mainhandSwing.getProgress(0f) < 0.5f)
+                return false;
+        }
+
+        return true;
     }
 
     /**
@@ -81,32 +235,46 @@ public final class PlayerHand {
      * @param swingType The type of swing / what's being swung at
      * @return True if the swing succeeded, false if it failed.
      */
-    public boolean trySwing(final HitResult.Type swingType) {
-        if (this.getActiveSwing() != null)
+    public boolean trySwing(final Swing.Type swingType) {
+        if (!this.canSwing(swingType))
             return false;
-        final ItemStack heldItem = this.ccplayer.player.getItemInHand(this.hand);
-        final CCItem_ ccitem = CCItem_.get(heldItem.getItem());
-        final @Nullable WeaponCapability heldWeapon = ccitem.asWeapon();
-        if (this.hand == InteractionHand.OFF_HAND) {
-            if (!ccplayer.isOffhandEnabled())
-                return false;
-            if (heldWeapon == null || !heldWeapon.canOffhand())
-                return false;
-            final @Nullable PlayerHand.Swing mainhandSwing = this.ccplayer.mainhand.getActiveSwing();
-            if (mainhandSwing == null || mainhandSwing.getProgress(0f) < 0.5f)
-                return false;
-        }
         this.swing(swingType);
         return true;
     }
 
-    private void swing(final HitResult.Type swingType) {
+    private void swing(final Swing.Type swingType) {
         final Player player = this.ccplayer.player;
-        final float attackStrengthDelay = player.getCurrentItemAttackStrengthDelay();
-        final ItemStack swingItem = player.getItemInHand(this.hand);
-        this.activeSwing = new Swing(swingItem, this.hand, swingType, attackStrengthDelay);
 
-        final boolean isOffhand = this.hand == InteractionHand.OFF_HAND;
+        final ItemStack swingItem = player.getItemInHand(this.interactionHand);
+        final boolean isDualWielding = this.ccplayer.isDualWielding();
+        final boolean isFlippedDirection;
+        if (isDualWielding && this.isOffhand()) {
+            isFlippedDirection = true;
+        } else {
+            final boolean isSameItem = CCItemStack_
+                    .sameItemIgnoreDurability(this.lastSwingItem, swingItem);
+            final boolean isSameHand = this.ccplayer.lastSwingHand() == this.interactionHand;
+            final boolean isSpamWeapon = CCItem_.get(swingItem.getItem())
+                    .isAttackType(AttackType.SPAM);
+            isFlippedDirection = this.ticksSinceLastSwing <= 5
+                    && isSpamWeapon
+                    && !this.lastSwingWasFlipped
+                    && isSameItem
+                    && isSameHand;
+        }
+
+        float duration = 6f;
+        final @Nullable WeaponCapability weapon = CCItem_.get(swingItem.getItem()).asWeapon();
+        if (weapon != null && weapon.pose().isDurationScaled)
+            duration = this.getCurrentItemAttackStrengthDelay();
+        this.activeSwing = new Swing(swingItem, this.interactionHand, swingType, duration, this.activeSwing);
+
+        if (swingType == Swing.Type.ATTACK) {
+            this.ccplayer.startAttack(this, this.getAttackRecovery(0.5f));
+            this.attackRecovery = 0f;
+        }
+
+        final boolean isOffhand = this.interactionHand == InteractionHand.OFF_HAND;
         if (player.isLocalPlayer()) {
             Platform.get().network().sendToServer(
                     new SwingPayload(isOffhand, swingType));
@@ -115,16 +283,22 @@ public final class PlayerHand {
                     new SwingBroadcastPayload(player.getId(), isOffhand, swingType));
         }
 
-        final ItemStack heldItem = player.getItemInHand(this.hand);
+        final ItemStack heldItem = player.getItemInHand(this.interactionHand);
         final CCItem_ ccitem = CCItem_.get(heldItem.getItem());
         final @Nullable WeaponCapability heldWeapon = ccitem.asWeapon();
         if (heldWeapon != null
-                // && swingType != HitResult.Type.BLOCK
+                && swingType == Swing.Type.ATTACK
                 && this.swingFXCooldownTicks == 0) {
-            heldWeapon.effects().swing().ifPresent(swingEffect -> swingEffect.play(player));
+            heldWeapon.effects().swing()
+                    .ifPresent(swingEffect -> swingEffect.play(player, isFlippedDirection));
             final boolean isLocalClient = player.isLocalPlayer() && player.level().isClientSide();
             this.swingFXCooldownTicks = isLocalClient ? 1 : 4;
         }
+
+        this.lastSwingItem = swingItem;
+        this.lastSwingWasFlipped = isFlippedDirection;
+        this.ticksSinceLastSwing = 0;
+        this.ccplayer.setLastSwingHand(this.interactionHand);
     }
 
     /**
@@ -140,24 +314,67 @@ public final class PlayerHand {
 
         final ItemStack swingItem;
         final InteractionHand hand;
-        public final HitResult.Type swingType;
+        public final Swing.Type swingType;
         public final float duration;
-        private int ticks = 0;
+        private final @Nullable Swing interrupted;
+        private int ticks = -2;
 
         protected Swing(final ItemStack swingItem, final InteractionHand hand,
-                final HitResult.Type swingType, final float duration) {
+                final Swing.Type swingType, final float duration,
+                final @Nullable Swing interrupted) {
             this.swingItem = swingItem;
             this.hand = hand;
             this.swingType = swingType;
             this.duration = duration;
+            this.interrupted = interrupted;
         }
 
         protected void tick() {
             this.ticks++;
         }
 
+        /**
+         * Gets the current progress of the swing.
+         * 
+         * @param partialTicks Offset in partial ticks to read the progress at
+         * @return The progress value of the swing, in the range of [0, 1)
+         */
         public float getProgress(final float partialTicks) {
-            return Math.min(1f, (this.ticks + partialTicks) / this.duration);
+            return Mth.clamp((this.ticks + partialTicks) / this.duration, 0f, 1f);
+        }
+
+        /**
+         * Gets the current progress of the swing animation.
+         * 
+         * @param partialTicks Offset in partial ticks to read the progress at
+         * @return The progress value of the swing animation, in the range of [0, 1)
+         * @see CCItemInHandRenderer_
+         * @implNote Accounts for interrupted swings, lerping between them
+         */
+        public float getAnimationProgress(final float partialTicks) {
+            final float interruptedProgress = interrupted == null
+                    ? 0f
+                    : interrupted.getProgress(1f);
+            if (this.ticks < 0 && interruptedProgress > 0f)
+                return Mth.lerp(partialTicks, interruptedProgress, 1f);
+            return this.getProgress(partialTicks);
+        }
+
+        public static enum Type {
+            ATTACK,
+            DIG;
+
+            public static final StreamCodec<ByteBuf, Swing.Type> CODEC = ByteBufCodecs.idMapper(
+                    ByIdMap.continuous(Swing.Type::ordinal, Swing.Type.values(),
+                            ByIdMap.OutOfBoundsStrategy.ZERO),
+                    Swing.Type::ordinal);
+
+            public static Swing.Type fromHitResult(final HitResult.Type hitType) {
+                return switch (hitType) {
+                    case BLOCK -> Swing.Type.DIG;
+                    case ENTITY, MISS -> Swing.Type.ATTACK;
+                };
+            }
         }
     }
 
@@ -166,14 +383,14 @@ public final class PlayerHand {
      */
     public static record SwingPayload(
             boolean offhand,
-            HitResult.Type swingType) implements CustomPacketPayload {
+            Swing.Type swingType) implements CustomPacketPayload {
 
         public static final Type<SwingPayload> TYPE = new Type<>(
                 ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID, "swing"));
 
-        public static final StreamCodec<ByteBuf, HitResult.Type> TARGET_CODEC = ByteBufCodecs.idMapper(
-                ByIdMap.continuous(HitResult.Type::ordinal, HitResult.Type.values(), ByIdMap.OutOfBoundsStrategy.ZERO),
-                HitResult.Type::ordinal);
+        public static final StreamCodec<ByteBuf, Swing.Type> TARGET_CODEC = ByteBufCodecs.idMapper(
+                ByIdMap.continuous(Swing.Type::ordinal, Swing.Type.values(), ByIdMap.OutOfBoundsStrategy.ZERO),
+                Swing.Type::ordinal);
 
         public static final StreamCodec<ByteBuf, SwingPayload> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.BOOL, SwingPayload::offhand,
@@ -192,7 +409,7 @@ public final class PlayerHand {
     public static record SwingBroadcastPayload(
             int entityId,
             boolean offhand,
-            HitResult.Type swingType) implements CustomPacketPayload {
+            Swing.Type swingType) implements CustomPacketPayload {
 
         public static final Type<SwingBroadcastPayload> TYPE = new Type<>(
                 ResourceLocation.fromNamespaceAndPath(CriticalCombat.MOD_ID, "swing_broadcast"));

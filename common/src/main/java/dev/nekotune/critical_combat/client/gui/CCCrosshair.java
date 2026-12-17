@@ -167,6 +167,8 @@ public class CCCrosshair {
             hasPickedEntity = localPlayer.getCurrentItemAttackStrengthDelay() > 5.0F
                     || holdingLightWeapon;
             hasPickedEntity &= picked.isAlive();
+            hasPickedEntity &= !ccplayer.attackCharge.canCharge()
+                    || ccplayer.attackCharge.shouldSwing();
         }
 
         // Actually render the attack indicator

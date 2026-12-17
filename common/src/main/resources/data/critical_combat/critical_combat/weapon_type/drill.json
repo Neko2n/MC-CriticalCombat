@@ -1,8 +1,8 @@
 {
     "attack_type": "hold",
     "effects": {
-        "swing": "critical_combat:hold",
-        "hit": "critical_combat:drill"
+        "swing": "critical_combat:drill",
+        "hit": "critical_combat:small_cut"
     },
     "pose": "hold",
     "can_block": false,

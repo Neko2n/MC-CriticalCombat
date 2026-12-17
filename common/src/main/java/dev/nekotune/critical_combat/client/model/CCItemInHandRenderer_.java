@@ -9,7 +9,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
-import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.client.model.poses.FirstPersonChargePoses;
 import dev.nekotune.critical_combat.client.model.poses.FirstPersonChargePoses.FirstPersonChargePose;
@@ -21,6 +20,7 @@ import dev.nekotune.critical_combat.shared.content.AttackType;
 import dev.nekotune.critical_combat.shared.definition.WeaponCapability;
 import dev.nekotune.critical_combat.shared.extensions.CCItem_;
 import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
+import dev.nekotune.critical_combat.shared.extensions.player.PlayerHand;
 import dev.nekotune.critical_combat.shared.content.registry.tags.CCItemTags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -80,7 +80,6 @@ public final class CCItemInHandRenderer_ {
             final float partialTicks,
             final float pitch,
             final InteractionHand hand,
-            final float swingProgress,
             final ItemStack stack,
             final float equippedProgress,
             final PoseStack poseStack,
@@ -95,8 +94,7 @@ public final class CCItemInHandRenderer_ {
             return;
         }
 
-        if (CCConfig.DISABLE_CUSTOM_RENDERER.get()
-                || player.isScoping() || player.isAutoSpinAttack())
+        if (player.isScoping() || player.isAutoSpinAttack())
             return;
 
         // Only apply the custom renderer to weapons
@@ -104,33 +102,42 @@ public final class CCItemInHandRenderer_ {
         final @Nullable WeaponCapability weapon = ccitem.asWeapon();
         if (weapon == null)
             return;
+
         if (player.isUsingItem() && player.getUseItemRemainingTicks() > 0
                 && player.getUsedItemHand() == hand)
             return;
 
-        final HumanoidArm arm = hand == InteractionHand.MAIN_HAND
+        final boolean isMainhand = hand == InteractionHand.MAIN_HAND;
+
+        final HumanoidArm arm = isMainhand
                 ? player.getMainArm()
                 : player.getMainArm().getOpposite();
+        final PlayerHand playerHand = isMainhand
+                ? ccplayer.mainhand
+                : ccplayer.offhand;
+
         poseStack.pushPose();
         poseStack.mulPose(this.getItemArmTransform(stack, arm));
         poseStack.mulPose(this.getItemArmEquipTransform(stack, arm, equippedProgress));
-        if (hand == InteractionHand.MAIN_HAND) {
-            Matrix4f actionTransform = new Matrix4f();
 
-            float attackStrength = player.getAttackStrengthScale(partialTicks);
-            attackStrength *= attackStrength * attackStrength;
-            if (swingProgress > 0f) {
-                actionTransform = this.getItemArmSwingTransform(stack, arm, swingProgress, partialTicks);
-                attackStrength = Mth.map(swingProgress, 0f, 1f, 1f, attackStrength);
-            } else if (ccplayer.attackCharge.canCharge()) {
-                final float charge = ccplayer.attackCharge.get(partialTicks);
-                actionTransform = getItemArmChargeTransform(stack, arm, charge, partialTicks);
-            }
+        Matrix4f actionTransform = new Matrix4f();
 
-            attackStrength = Mth.map(equippedProgress, 0f, 1f, attackStrength, 1f);
-            poseStack.mulPose(this.getItemArmRecoverTransform(stack, arm, attackStrength));
-            poseStack.mulPose(actionTransform);
+        float attackRecovery = playerHand.getAttackRecovery(partialTicks);
+        attackRecovery *= attackRecovery * attackRecovery;
+        final @Nullable PlayerHand.Swing swing = playerHand.getActiveSwing();
+        if (swing != null) {
+            final float swingProgress = swing.getAnimationProgress(partialTicks);
+            actionTransform = this.getItemArmSwingTransform(stack, arm, swingProgress, partialTicks);
+            attackRecovery = Mth.map(swingProgress, 0f, 1f, 1f, attackRecovery);
+        } else if (ccplayer.attackCharge.canCharge()) {
+            final float charge = ccplayer.attackCharge.get(partialTicks);
+            actionTransform = getItemArmChargeTransform(stack, arm, charge, partialTicks);
         }
+
+        attackRecovery = Mth.map(equippedProgress, 0f, 1f, attackRecovery, 1f);
+        poseStack.mulPose(this.getItemArmRecoverTransform(stack, arm, attackRecovery));
+        poseStack.mulPose(actionTransform);
+
         final boolean isRightArm = arm == HumanoidArm.RIGHT;
         final ItemDisplayContext displayContext = isRightArm
                 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
@@ -249,10 +256,10 @@ public final class CCItemInHandRenderer_ {
      * Returns the transform to apply to the player's arm for charging with the
      * given item.
      * 
-     * @param stack          The item being held in the given arm
-     * @param arm            The arm being posed
+     * @param stack        The item being held in the given arm
+     * @param arm          The arm being posed
      * @param attackCharge The progress [0-2] of the player's charge
-     * @param partialTicks  Partial ticks
+     * @param partialTicks Partial ticks
      * @return The transform to apply to the player's arm.
      */
     protected Matrix4f getItemArmChargeTransform(final ItemStack stack, final HumanoidArm arm,

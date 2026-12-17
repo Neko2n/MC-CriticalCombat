@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.shared.definition;
+package dev.nekotune.critical_combat.shared.content;
 
 import java.util.Locale;
 
@@ -14,7 +14,8 @@ public enum SwingPose implements StringRepresentable {
     WHACK(false),
     SLASH(false),
     THRUST(true),
-    HEAVY(true);
+    HEAVY(true),
+    HOLD(false);
 
     public static final Codec<SwingPose> CODEC = StringRepresentable.fromEnum(SwingPose::values);
 

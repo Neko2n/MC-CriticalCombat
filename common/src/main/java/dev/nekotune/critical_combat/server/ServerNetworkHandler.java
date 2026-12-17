@@ -46,7 +46,7 @@ public final class ServerNetworkHandler {
 
     private static void handleHitFXPayload(final HitFXPayload payload, final ServerPlayer sender) {
         hitFXRateLimiter.pcall(sender, () -> {
-            final ItemStack weaponItem = CCPlayer_.get(sender).player.getWeaponItem();
+            final ItemStack weaponItem = sender.getItemInHand(CCPlayer_.get(sender).lastSwingHand());
             final CCItem_ ccitem = CCItem_.get(weaponItem.getItem());
             final @Nullable WeaponCapability heldWeaponCapability = ccitem.asWeapon();
             if (heldWeaponCapability != null) {

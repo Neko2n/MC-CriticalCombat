@@ -24,7 +24,7 @@ public enum AttackType implements StringRepresentable {
     COOLDOWN {
         @Override
         public boolean shouldCrit(final Player player, final Entity target) {
-            return player.getAttackStrengthScale(0.5f) > 0.9f
+            return CCPlayer_.get(player).attackStrength() > 0.9f
                     && player.fallDistance > 0.0f
                     && !player.onGround()
                     && !player.onClimbable()
@@ -54,6 +54,12 @@ public enum AttackType implements StringRepresentable {
         @Override
         public boolean shouldCrit(final Player player, final Entity target) {
             return CCPlayer_.get(player).attackCharge.shouldCrit();
+        }
+    },
+    HOLD {
+        @Override
+        public boolean shouldCrit(final Player player, final Entity target) {
+            return false; // TODO "hold"-type weapons crit logic
         }
     };
 

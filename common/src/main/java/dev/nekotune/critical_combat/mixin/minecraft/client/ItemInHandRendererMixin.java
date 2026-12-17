@@ -64,8 +64,8 @@ public abstract class ItemInHandRendererMixin implements ClassExtensionMixin<CCI
             final int combinedLight,
             final CallbackInfo ci) {
         this.critical_combat$itemInHandRendererExtension
-                .renderArmWithItem(player, partialTicks, pitch, hand, swingProgress,
-                        stack, equippedProgress, poseStack, buffer, combinedLight, ci);
+                .renderArmWithItem(player, partialTicks, pitch, hand, stack,
+                        equippedProgress, poseStack, buffer, combinedLight, ci);
     }
 
     @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;applyItemArmTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/HumanoidArm;F)V", shift = At.Shift.AFTER), slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getUseAnimation()Lnet/minecraft/world/item/UseAnim;"), to = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/AbstractClientPlayer;isAutoSpinAttack()Z")), require = 1)

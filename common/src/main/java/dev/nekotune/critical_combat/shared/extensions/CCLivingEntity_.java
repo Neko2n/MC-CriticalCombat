@@ -223,9 +223,7 @@ public final class CCLivingEntity_ {
                         ? 0.1f
                         : 0.05f;
                 final float bs = ccplayer.blockingState.getBlockingStrength() - (amount * damageMod);
-                if (!player.level().isClientSide)
-                    player.getEntityData().set(ccplayer.synchedData.blockingStrength(),
-                            Mth.clamp(bs, 0f, 1f));
+                ccplayer.blockingState.setBlockingStrength(bs);
             }
         }
     }

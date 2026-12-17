@@ -43,6 +43,22 @@ public final class CCItemStack_ {
     public static CCItemStack_ get(final ItemStack stack) {
         return ((ClassExtensionMixin<CCItemStack_>) (Object) stack).critical_combat$getExtension();
     }
+    
+    /**
+     * Checks if two items are the same, ignoring durability.
+     * 
+     * @param a Item 1
+     * @param b Item 2
+     * @return Whether both items are the same item ignoring durability
+     */
+    public static boolean sameItemIgnoreDurability(final ItemStack a, final ItemStack b) {
+        if (!ItemStack.isSameItem(a, b))
+            return false;
+        final ItemStack a2 = a.copy(), b2 = b.copy();
+        a2.remove(DataComponents.DAMAGE);
+        b2.remove(DataComponents.DAMAGE);
+        return ItemStack.matches(a2, b2);
+    }
 
     public final ItemStack stack;
     private @Nullable ItemAttributeModifiers cachedModifiers = null;
