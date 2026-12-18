@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.common.definition;
+package dev.nekotune.critical_combat.common.core.definition;
 
 import javax.annotation.Nullable;
 

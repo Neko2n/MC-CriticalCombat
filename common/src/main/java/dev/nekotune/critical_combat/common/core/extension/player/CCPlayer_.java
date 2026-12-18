@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.common.extension.player;
+package dev.nekotune.critical_combat.common.core.extension.player;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -10,9 +10,9 @@ import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.client.MinecraftMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.common.PlayerMixin;
 import dev.nekotune.critical_combat.common.CCConfig;
-import dev.nekotune.critical_combat.common.definition.WeaponCapability;
-import dev.nekotune.critical_combat.common.extension.CCItemStack_;
-import dev.nekotune.critical_combat.common.extension.CCItem_;
+import dev.nekotune.critical_combat.common.core.definition.WeaponCapability;
+import dev.nekotune.critical_combat.common.core.extension.CCItemStack_;
+import dev.nekotune.critical_combat.common.core.extension.CCItem_;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;

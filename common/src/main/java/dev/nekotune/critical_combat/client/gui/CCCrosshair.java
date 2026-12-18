@@ -9,9 +9,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 
 import dev.nekotune.critical_combat.mixin.minecraft.client.GuiAccessor;
 import dev.nekotune.critical_combat.common.CriticalCombat;
-import dev.nekotune.critical_combat.common.content.AttackType;
-import dev.nekotune.critical_combat.common.extension.CCItem_;
-import dev.nekotune.critical_combat.common.extension.player.CCPlayer_;
+import dev.nekotune.critical_combat.common.core.content.AttackType;
+import dev.nekotune.critical_combat.common.core.extension.CCItem_;
+import dev.nekotune.critical_combat.common.core.extension.player.CCPlayer_;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Camera;

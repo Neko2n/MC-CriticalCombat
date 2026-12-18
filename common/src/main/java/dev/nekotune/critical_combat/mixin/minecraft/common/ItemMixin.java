@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import dev.nekotune.critical_combat.common.extension.CCItem_;
+import dev.nekotune.critical_combat.common.core.extension.CCItem_;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;

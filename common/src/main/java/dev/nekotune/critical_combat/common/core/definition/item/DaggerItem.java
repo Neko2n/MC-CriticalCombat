@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.common.definition.item;
+package dev.nekotune.critical_combat.common.core.definition.item;
 
 import java.util.List;
 

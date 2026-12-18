@@ -1,6 +1,6 @@
 package dev.nekotune.critical_combat.common.server;
 
-import dev.nekotune.critical_combat.common.extension.CCItem_;
+import dev.nekotune.critical_combat.common.core.extension.CCItem_;
 import dev.nekotune.critical_combat.platform.Platform;
 
 public interface CriticalCombatServer {

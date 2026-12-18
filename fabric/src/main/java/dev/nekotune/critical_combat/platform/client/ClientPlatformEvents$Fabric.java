@@ -5,7 +5,7 @@ import java.util.function.Supplier;
 
 import com.google.common.base.Suppliers;
 
-import dev.nekotune.critical_combat.CriticalCombat;
+import dev.nekotune.critical_combat.common.CriticalCombat;
 import dev.nekotune.critical_combat.client.CriticalCombatClient;
 import dev.nekotune.critical_combat.platform.client.ClientPlatformEvents.RegisterParticleProvidersEvent$Payload.Registrar;
 import dev.nekotune.javautils.types.event.Event;

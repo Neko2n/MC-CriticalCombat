@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.common.extension;
+package dev.nekotune.critical_combat.common.core.extension;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -10,8 +10,8 @@ import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.common.ItemMixin;
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.common.CriticalCombat;
-import dev.nekotune.critical_combat.common.content.AttackType;
-import dev.nekotune.critical_combat.common.definition.WeaponCapability;
+import dev.nekotune.critical_combat.common.core.content.AttackType;
+import dev.nekotune.critical_combat.common.core.definition.WeaponCapability;
 import dev.nekotune.critical_combat.common.server.CriticalCombatServer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;

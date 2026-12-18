@@ -1,5 +1,7 @@
 package dev.nekotune.critical_combat;
 
+import dev.nekotune.critical_combat.common.CCConfig;
+import dev.nekotune.critical_combat.common.CriticalCombat;
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.platform.PlatformHelper$NeoForge;
 import net.neoforged.bus.api.IEventBus;

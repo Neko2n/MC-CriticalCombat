@@ -29,8 +29,8 @@ public final class CCMinecraftServer_ {
     public CCMinecraftServer_(final MinecraftServer server) {
         this.server = server;
         this.blockDamage = CCDependencies.MULTI_MINE.isLoaded()
-                ? new MultiMineBlockDamageService(server)
-                : new CCBlockDamageService(server);
+                ? new MultiMineBlockDamageService()
+                : new CCBlockDamageService();
     }
 
     /**

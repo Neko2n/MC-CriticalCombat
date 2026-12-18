@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.common.extension;
+package dev.nekotune.critical_combat.common.core.extension;
 
 import java.util.HashMap;
 
@@ -10,9 +10,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.common.ItemStackMixin;
 import dev.nekotune.critical_combat.common.CCConfig;
-import dev.nekotune.critical_combat.common.content.AttackType;
-import dev.nekotune.critical_combat.common.content.registry.tags.CCItemTags;
-import dev.nekotune.critical_combat.common.extension.player.CCPlayer_;
+import dev.nekotune.critical_combat.common.core.content.AttackType;
+import dev.nekotune.critical_combat.common.core.content.registry.tags.CCItemTags;
+import dev.nekotune.critical_combat.common.core.extension.player.CCPlayer_;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;

@@ -1,6 +1,6 @@
 package dev.nekotune.critical_combat.client;
 
-import dev.nekotune.critical_combat.CriticalCombat;
+import dev.nekotune.critical_combat.common.CriticalCombat;
 import dev.nekotune.critical_combat.platform.client.ClientPlatform;
 import dev.nekotune.critical_combat.platform.client.ClientPlatformHelper$NeoForge;
 import net.neoforged.api.distmarker.Dist;

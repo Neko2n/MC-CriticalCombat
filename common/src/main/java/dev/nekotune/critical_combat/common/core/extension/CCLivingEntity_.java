@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.common.extension;
+package dev.nekotune.critical_combat.common.core.extension;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -9,10 +9,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.mixin.minecraft.common.LivingEntityMixin;
 import dev.nekotune.critical_combat.common.CCConfig;
-import dev.nekotune.critical_combat.common.content.AttackType;
-import dev.nekotune.critical_combat.common.definition.WeaponCapability;
-import dev.nekotune.critical_combat.common.extension.player.CCPlayer_;
-import dev.nekotune.critical_combat.common.content.registry.CCSoundEvents;
+import dev.nekotune.critical_combat.common.core.content.AttackType;
+import dev.nekotune.critical_combat.common.core.definition.WeaponCapability;
+import dev.nekotune.critical_combat.common.core.extension.player.CCPlayer_;
+import dev.nekotune.critical_combat.common.core.content.registry.CCSoundEvents;
 import net.minecraft.SharedConstants;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;

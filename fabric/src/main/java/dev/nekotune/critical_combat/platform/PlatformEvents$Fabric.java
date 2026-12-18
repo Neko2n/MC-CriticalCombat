@@ -9,7 +9,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import com.google.common.base.Suppliers;
 import com.mojang.brigadier.CommandDispatcher;
 
-import dev.nekotune.critical_combat.CriticalCombat;
+import dev.nekotune.critical_combat.common.CriticalCombat;
 import dev.nekotune.javautils.types.event.Event;
 import dev.nekotune.javautils.types.event.IEventHook;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;

@@ -7,9 +7,9 @@ import com.mojang.math.Axis;
 
 import dev.nekotune.critical_combat.common.util.Ease;
 import dev.nekotune.critical_combat.common.CCConfig;
-import dev.nekotune.critical_combat.common.content.registry.tags.CCItemTags;
-import dev.nekotune.critical_combat.common.definition.WeaponCapability;
-import dev.nekotune.critical_combat.common.extension.CCItem_;
+import dev.nekotune.critical_combat.common.core.content.registry.tags.CCItemTags;
+import dev.nekotune.critical_combat.common.core.definition.WeaponCapability;
+import dev.nekotune.critical_combat.common.core.extension.CCItem_;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.level.ItemLike;

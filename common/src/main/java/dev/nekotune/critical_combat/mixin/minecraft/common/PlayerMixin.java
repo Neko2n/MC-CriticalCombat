@@ -18,12 +18,12 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import dev.nekotune.critical_combat.common.CCConfig;
-import dev.nekotune.critical_combat.common.content.AttackType;
-import dev.nekotune.critical_combat.common.definition.WeaponCapability;
-import dev.nekotune.critical_combat.common.extension.CCItem_;
-import dev.nekotune.critical_combat.common.extension.player.CCPlayer_;
-import dev.nekotune.critical_combat.common.extension.player.PlayerHand;
-import dev.nekotune.critical_combat.common.extension.player.CCPlayer_.SynchedData;
+import dev.nekotune.critical_combat.common.core.content.AttackType;
+import dev.nekotune.critical_combat.common.core.definition.WeaponCapability;
+import dev.nekotune.critical_combat.common.core.extension.CCItem_;
+import dev.nekotune.critical_combat.common.core.extension.player.CCPlayer_;
+import dev.nekotune.critical_combat.common.core.extension.player.PlayerHand;
+import dev.nekotune.critical_combat.common.core.extension.player.CCPlayer_.SynchedData;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataSerializers;

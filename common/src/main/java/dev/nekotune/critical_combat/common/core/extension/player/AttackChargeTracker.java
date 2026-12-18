@@ -1,9 +1,9 @@
-package dev.nekotune.critical_combat.common.extension.player;
+package dev.nekotune.critical_combat.common.core.extension.player;
 
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.common.CriticalCombat;
-import dev.nekotune.critical_combat.common.content.AttackType;
-import dev.nekotune.critical_combat.common.extension.CCItem_;
+import dev.nekotune.critical_combat.common.core.content.AttackType;
+import dev.nekotune.critical_combat.common.core.extension.CCItem_;
 import dev.nekotune.critical_combat.common.server.ServerNetworkHandler;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;

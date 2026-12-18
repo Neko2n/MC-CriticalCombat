@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.common.content;
+package dev.nekotune.critical_combat.common.core.content;
 
 import java.util.Locale;
 

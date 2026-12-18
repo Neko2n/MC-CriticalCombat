@@ -1,8 +1,11 @@
 package dev.nekotune.critical_combat.common.server.service;
 
-import net.minecraft.server.MinecraftServer;
+import java.util.Map;
+
+import dev.nekotune.critical_combat.common.server.BlockDamageData;
+import net.minecraft.world.level.block.state.BlockState;
 
 public interface IBlockDamageService {
-    
-    public MinecraftServer server();
+
+    public Map<BlockState, BlockDamageData> blockDamageData();
 }

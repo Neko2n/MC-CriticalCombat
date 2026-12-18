@@ -1,21 +1,21 @@
 package dev.nekotune.critical_combat.common.server.service.implementation;
 
+import java.util.Map;
+
+import dev.nekotune.critical_combat.common.server.BlockDamageData;
 import dev.nekotune.critical_combat.common.server.service.IBlockDamageService;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The default implementation of {@link IBlockDamageService}
  */
 public final class CCBlockDamageService implements IBlockDamageService {
 
-    private final MinecraftServer server;
-
-    public CCBlockDamageService(final MinecraftServer server) {
-        this.server = server;
+    public CCBlockDamageService() {
     }
 
     @Override
-    public MinecraftServer server() {
-        return this.server;
+    public Map<BlockState, BlockDamageData> blockDamageData() {
+        throw new UnsupportedOperationException("Unimplemented method 'blockDamageData'");
     }
 }

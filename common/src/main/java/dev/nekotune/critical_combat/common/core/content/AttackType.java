@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.common.content;
+package dev.nekotune.critical_combat.common.core.content;
 
 import java.util.Locale;
 import javax.annotation.Nullable;
@@ -6,7 +6,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import com.mojang.serialization.Codec;
 
-import dev.nekotune.critical_combat.common.extension.player.CCPlayer_;
+import dev.nekotune.critical_combat.common.core.extension.player.CCPlayer_;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

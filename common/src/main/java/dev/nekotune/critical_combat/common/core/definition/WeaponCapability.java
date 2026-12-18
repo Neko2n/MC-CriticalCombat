@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.common.definition;
+package dev.nekotune.critical_combat.common.core.definition;
 
 import java.util.Optional;
 
@@ -6,9 +6,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import dev.nekotune.critical_combat.common.CriticalCombat;
-import dev.nekotune.critical_combat.common.content.AttackType;
-import dev.nekotune.critical_combat.common.content.CCRegistries;
-import dev.nekotune.critical_combat.common.content.SwingPose;
+import dev.nekotune.critical_combat.common.core.content.AttackType;
+import dev.nekotune.critical_combat.common.core.content.CCRegistries;
+import dev.nekotune.critical_combat.common.core.content.SwingPose;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.Registry;
 import net.minecraft.network.codec.StreamCodec;

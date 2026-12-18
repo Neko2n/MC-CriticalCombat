@@ -3,7 +3,7 @@ package dev.nekotune.critical_combat.mixin.minecraft.common;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
-import dev.nekotune.critical_combat.common.extension.CCMinecraftServer_;
+import dev.nekotune.critical_combat.common.server.extension.CCMinecraftServer_;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import net.minecraft.server.MinecraftServer;
 

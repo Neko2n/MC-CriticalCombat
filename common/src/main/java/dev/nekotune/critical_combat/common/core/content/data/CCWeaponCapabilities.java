@@ -1,7 +1,7 @@
-package dev.nekotune.critical_combat.common.content.data;
+package dev.nekotune.critical_combat.common.core.content.data;
 
 import dev.nekotune.critical_combat.common.CriticalCombat;
-import dev.nekotune.critical_combat.common.definition.WeaponCapability;
+import dev.nekotune.critical_combat.common.core.definition.WeaponCapability;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 

@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import dev.nekotune.critical_combat.common.CCConfig;
-import dev.nekotune.critical_combat.common.extension.player.CCPlayer_;
+import dev.nekotune.critical_combat.common.core.extension.player.CCPlayer_;
 import net.minecraft.client.player.LocalPlayer;
 
 @Mixin(value = LocalPlayer.class)

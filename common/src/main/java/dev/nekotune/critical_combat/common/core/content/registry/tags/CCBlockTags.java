@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.common.content.registry.tags;
+package dev.nekotune.critical_combat.common.core.content.registry.tags;
 
 import dev.nekotune.critical_combat.common.CriticalCombat;
 import net.minecraft.core.registries.Registries;

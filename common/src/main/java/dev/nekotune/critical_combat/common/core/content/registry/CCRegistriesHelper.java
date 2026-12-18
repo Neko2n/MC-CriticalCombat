@@ -1,9 +1,9 @@
-package dev.nekotune.critical_combat.common.content.registry;
+package dev.nekotune.critical_combat.common.core.content.registry;
 
 import dev.nekotune.critical_combat.platform.Platform;
-import dev.nekotune.critical_combat.common.content.registry.custom.CCHitEffects;
-import dev.nekotune.critical_combat.common.content.registry.custom.CCSwingEffects;
-import dev.nekotune.critical_combat.common.definition.WeaponCapability;
+import dev.nekotune.critical_combat.common.core.content.registry.custom.CCHitEffects;
+import dev.nekotune.critical_combat.common.core.content.registry.custom.CCSwingEffects;
+import dev.nekotune.critical_combat.common.core.definition.WeaponCapability;
 
 public interface CCRegistriesHelper {
 

@@ -8,10 +8,10 @@ import java.util.stream.Stream;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import dev.nekotune.critical_combat.CriticalCombat;
+import dev.nekotune.critical_combat.common.CriticalCombat;
 import dev.nekotune.critical_combat.datagen.DataGenerator;
-import dev.nekotune.critical_combat.common.content.registry.CCItems;
-import dev.nekotune.critical_combat.common.definition.item.DaggerItem;
+import dev.nekotune.critical_combat.common.core.content.registry.CCItems;
+import dev.nekotune.critical_combat.common.core.definition.item.DaggerItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;

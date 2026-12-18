@@ -9,7 +9,7 @@ import dev.nekotune.critical_combat.mixin.minecraft.client.MinecraftMixin;
 import dev.nekotune.critical_combat.platform.client.ClientPlatform;
 import dev.nekotune.critical_combat.platform.client.ClientPlatformEvents.RegisterParticleProvidersEvent$Payload;
 import dev.nekotune.critical_combat.common.CCConfig;
-import dev.nekotune.critical_combat.common.content.registry.CCParticleTypes;
+import dev.nekotune.critical_combat.common.core.content.registry.CCParticleTypes;
 import net.minecraft.client.Minecraft;
 
 public final class CriticalCombatClient {

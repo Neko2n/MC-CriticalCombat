@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.common.extension.player;
+package dev.nekotune.critical_combat.common.core.extension.player;
 
 import javax.annotation.Nullable;
 

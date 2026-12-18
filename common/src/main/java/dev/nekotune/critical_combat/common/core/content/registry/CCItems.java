@@ -1,12 +1,12 @@
-package dev.nekotune.critical_combat.common.content.registry;
+package dev.nekotune.critical_combat.common.core.content.registry;
 
 import java.util.function.Supplier;
 
 import dev.nekotune.critical_combat.platform.RegistryProvider;
 import dev.nekotune.critical_combat.common.CriticalCombat;
-import dev.nekotune.critical_combat.common.definition.item.ChainsawItem;
-import dev.nekotune.critical_combat.common.definition.item.DaggerItem;
-import dev.nekotune.critical_combat.common.definition.item.DrillItem;
+import dev.nekotune.critical_combat.common.core.definition.item.ChainsawItem;
+import dev.nekotune.critical_combat.common.core.definition.item.DaggerItem;
+import dev.nekotune.critical_combat.common.core.definition.item.DrillItem;
 import dev.nekotune.critical_combat.platform.Platform;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;

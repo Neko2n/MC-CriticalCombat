@@ -1,7 +1,10 @@
 package dev.nekotune.critical_combat.common.server.service.implementation;
 
+import java.util.Map;
+
+import dev.nekotune.critical_combat.common.server.BlockDamageData;
 import dev.nekotune.critical_combat.common.server.service.IBlockDamageService;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The implementation of {@link IBlockDamageService} which uses the persistent
@@ -9,14 +12,11 @@ import net.minecraft.server.MinecraftServer;
  */
 public final class MultiMineBlockDamageService implements IBlockDamageService {
 
-    private final MinecraftServer server;
-
-    public MultiMineBlockDamageService(final MinecraftServer server) {
-        this.server = server;
+    public MultiMineBlockDamageService() {
     }
 
     @Override
-    public MinecraftServer server() {
-        return this.server;
+    public Map<BlockState, BlockDamageData> blockDamageData() {
+        throw new UnsupportedOperationException("Unimplemented method 'blockDamageData'");
     }
 }

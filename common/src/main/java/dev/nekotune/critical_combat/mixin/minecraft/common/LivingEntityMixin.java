@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import dev.nekotune.critical_combat.common.extension.CCLivingEntity_;
+import dev.nekotune.critical_combat.common.core.extension.CCLivingEntity_;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;

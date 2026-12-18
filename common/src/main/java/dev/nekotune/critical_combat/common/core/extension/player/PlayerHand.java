@@ -1,4 +1,4 @@
-package dev.nekotune.critical_combat.common.extension.player;
+package dev.nekotune.critical_combat.common.core.extension.player;
 
 import javax.annotation.Nullable;
 
@@ -7,10 +7,10 @@ import dev.nekotune.critical_combat.client.model.CCItemInHandRenderer_;
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.common.CCConfig;
 import dev.nekotune.critical_combat.common.CriticalCombat;
-import dev.nekotune.critical_combat.common.content.AttackType;
-import dev.nekotune.critical_combat.common.definition.WeaponCapability;
-import dev.nekotune.critical_combat.common.extension.CCItemStack_;
-import dev.nekotune.critical_combat.common.extension.CCItem_;
+import dev.nekotune.critical_combat.common.core.content.AttackType;
+import dev.nekotune.critical_combat.common.core.definition.WeaponCapability;
+import dev.nekotune.critical_combat.common.core.extension.CCItemStack_;
+import dev.nekotune.critical_combat.common.core.extension.CCItem_;
 import dev.nekotune.critical_combat.common.server.ServerNetworkHandler;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.Holder;

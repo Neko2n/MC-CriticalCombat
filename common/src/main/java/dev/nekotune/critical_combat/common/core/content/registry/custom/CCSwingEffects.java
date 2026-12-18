@@ -1,15 +1,15 @@
-package dev.nekotune.critical_combat.common.content.registry.custom;
+package dev.nekotune.critical_combat.common.core.content.registry.custom;
 
 import java.util.function.Supplier;
 
 import dev.nekotune.critical_combat.platform.Platform;
 import dev.nekotune.critical_combat.platform.RegistryProvider;
-import dev.nekotune.critical_combat.common.definition.SlashParticleOptions;
-import dev.nekotune.critical_combat.common.definition.SwingEffect;
+import dev.nekotune.critical_combat.common.core.definition.SlashParticleOptions;
+import dev.nekotune.critical_combat.common.core.definition.SwingEffect;
 import dev.nekotune.critical_combat.common.util.Effect;
-import dev.nekotune.critical_combat.common.content.CCRegistries;
-import dev.nekotune.critical_combat.common.content.registry.CCParticleTypes;
-import dev.nekotune.critical_combat.common.content.registry.CCSoundEvents;
+import dev.nekotune.critical_combat.common.core.content.CCRegistries;
+import dev.nekotune.critical_combat.common.core.content.registry.CCParticleTypes;
+import dev.nekotune.critical_combat.common.core.content.registry.CCSoundEvents;
 import net.minecraft.world.phys.Vec3;
 
 public final class CCSwingEffects {

@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import dev.nekotune.critical_combat.common.extension.CCItemStack_;
+import dev.nekotune.critical_combat.common.core.extension.CCItemStack_;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
