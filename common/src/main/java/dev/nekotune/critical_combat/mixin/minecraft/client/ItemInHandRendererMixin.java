@@ -13,8 +13,8 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import dev.nekotune.critical_combat.client.model.CCItemInHandRenderer_;
+import dev.nekotune.critical_combat.common.extension.player.CCPlayer_;
 import dev.nekotune.critical_combat.mixin.ClassExtensionMixin;
-import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;

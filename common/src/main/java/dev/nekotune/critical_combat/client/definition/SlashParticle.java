@@ -8,7 +8,7 @@ import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import dev.nekotune.critical_combat.shared.definition.SlashParticleOptions;
+import dev.nekotune.critical_combat.common.definition.SlashParticleOptions;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;

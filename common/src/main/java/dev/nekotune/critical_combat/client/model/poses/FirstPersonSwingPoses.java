@@ -5,11 +5,11 @@ import javax.annotation.Nullable;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
-import dev.nekotune.critical_combat.CCConfig;
-import dev.nekotune.critical_combat.shared.extensions.CCItem_;
-import dev.nekotune.critical_combat.shared.content.registry.tags.CCItemTags;
-import dev.nekotune.critical_combat.shared.definition.WeaponCapability;
-import dev.nekotune.critical_combat.util.Ease;
+import dev.nekotune.critical_combat.common.util.Ease;
+import dev.nekotune.critical_combat.common.CCConfig;
+import dev.nekotune.critical_combat.common.content.registry.tags.CCItemTags;
+import dev.nekotune.critical_combat.common.definition.WeaponCapability;
+import dev.nekotune.critical_combat.common.extension.CCItem_;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.level.ItemLike;

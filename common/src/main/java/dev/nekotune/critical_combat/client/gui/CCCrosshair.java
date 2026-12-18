@@ -7,11 +7,11 @@ import org.joml.Matrix4fStack;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 
-import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.mixin.minecraft.client.GuiAccessor;
-import dev.nekotune.critical_combat.shared.content.AttackType;
-import dev.nekotune.critical_combat.shared.extensions.CCItem_;
-import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
+import dev.nekotune.critical_combat.common.CriticalCombat;
+import dev.nekotune.critical_combat.common.content.AttackType;
+import dev.nekotune.critical_combat.common.extension.CCItem_;
+import dev.nekotune.critical_combat.common.extension.player.CCPlayer_;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Camera;

@@ -3,13 +3,13 @@ package dev.nekotune.critical_combat.client;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
-import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.client.definition.SlashParticle;
 import dev.nekotune.critical_combat.client.sounds.HeavyAttackChargeSounds;
 import dev.nekotune.critical_combat.mixin.minecraft.client.MinecraftMixin;
 import dev.nekotune.critical_combat.platform.client.ClientPlatform;
 import dev.nekotune.critical_combat.platform.client.ClientPlatformEvents.RegisterParticleProvidersEvent$Payload;
-import dev.nekotune.critical_combat.shared.content.registry.CCParticleTypes;
+import dev.nekotune.critical_combat.common.CCConfig;
+import dev.nekotune.critical_combat.common.content.registry.CCParticleTypes;
 import net.minecraft.client.Minecraft;
 
 public final class CriticalCombatClient {

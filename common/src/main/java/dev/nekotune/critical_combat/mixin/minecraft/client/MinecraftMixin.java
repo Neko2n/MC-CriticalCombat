@@ -15,11 +15,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
-import dev.nekotune.critical_combat.CCConfig;
 import dev.nekotune.critical_combat.client.CriticalCombatClient;
-import dev.nekotune.critical_combat.shared.extensions.CCItem_;
-import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
-import dev.nekotune.critical_combat.shared.extensions.player.PlayerHand;
+import dev.nekotune.critical_combat.common.CCConfig;
+import dev.nekotune.critical_combat.common.extension.CCItem_;
+import dev.nekotune.critical_combat.common.extension.player.CCPlayer_;
+import dev.nekotune.critical_combat.common.extension.player.PlayerHand;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;

@@ -2,14 +2,14 @@ package dev.nekotune.critical_combat.client;
 
 import javax.annotation.Nullable;
 
-import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.platform.Platform;
-import dev.nekotune.critical_combat.shared.definition.HitEffect.HitFXBroadcastPayload;
-import dev.nekotune.critical_combat.shared.extensions.CCItem_;
-import dev.nekotune.critical_combat.shared.extensions.CCItem_.MappingsBroadcastPayload;
-import dev.nekotune.critical_combat.shared.extensions.player.CCPlayer_;
-import dev.nekotune.critical_combat.shared.extensions.player.PlayerHand;
-import dev.nekotune.critical_combat.shared.extensions.player.PlayerHand.SwingBroadcastPayload;
+import dev.nekotune.critical_combat.common.CriticalCombat;
+import dev.nekotune.critical_combat.common.definition.HitEffect.HitFXBroadcastPayload;
+import dev.nekotune.critical_combat.common.extension.CCItem_;
+import dev.nekotune.critical_combat.common.extension.CCItem_.MappingsBroadcastPayload;
+import dev.nekotune.critical_combat.common.extension.player.CCPlayer_;
+import dev.nekotune.critical_combat.common.extension.player.PlayerHand;
+import dev.nekotune.critical_combat.common.extension.player.PlayerHand.SwingBroadcastPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.RegistryAccess;

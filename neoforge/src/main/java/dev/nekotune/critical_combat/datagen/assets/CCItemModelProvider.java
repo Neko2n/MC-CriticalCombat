@@ -10,8 +10,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import dev.nekotune.critical_combat.CriticalCombat;
 import dev.nekotune.critical_combat.datagen.DataGenerator;
-import dev.nekotune.critical_combat.shared.content.registry.CCItems;
-import dev.nekotune.critical_combat.shared.definition.item.DaggerItem;
+import dev.nekotune.critical_combat.common.content.registry.CCItems;
+import dev.nekotune.critical_combat.common.definition.item.DaggerItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;

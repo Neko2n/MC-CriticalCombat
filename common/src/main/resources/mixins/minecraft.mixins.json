@@ -5,13 +5,14 @@
   "refmap": "${mod_id}.refmap.json",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "shared.PlayerMixin",
-    "shared.LivingEntityMixin",
-    "shared.MeleeAttackGoalMixin",
-    "shared.ItemStackMixin",
-    "shared.DiggerItemMixin",
-    "shared.ItemMixin",
-    "shared.MobEffectAttributeTemplateMixin"
+    "common.PlayerMixin",
+    "common.LivingEntityMixin",
+    "common.MeleeAttackGoalMixin",
+    "common.ItemStackMixin",
+    "common.DiggerItemMixin",
+    "common.ItemMixin",
+    "common.MobEffectAttributeTemplateMixin",
+    "common.MinecraftServerMixin"
   ],
   "client": [
     "client.MinecraftMixin",

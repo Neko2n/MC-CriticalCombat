@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
-import dev.nekotune.critical_combat.CriticalCombat;
+import dev.nekotune.critical_combat.common.CriticalCombat;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 
