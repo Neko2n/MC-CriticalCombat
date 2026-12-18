@@ -150,9 +150,11 @@ public final class PlayerHand {
      * @return Whether the hand has recovered from an attack.
      */
     public boolean isAttackRecovered() {
-        final float leniency = this.ccplayer.player.level().isClientSide() ? 0f : 2f;
+        final float leniency = this.ccplayer.player.level().isClientSide()
+                ? 0f
+                : CCConfig.NETWORK_LENIENCY.get().floatValue();
         return CCConfig.CAN_ATTACK_ON_COOLDOWN.get()
-                || this.getAttackRecovery(leniency) >= 0.79f;
+                || this.getAttackRecovery(leniency) >= 0.8f;
     }
 
     public void onAttack(final Entity target) {
@@ -193,8 +195,10 @@ public final class PlayerHand {
                 return false;
             if (!this.isAttackRecovered())
                 return false;
-            final float leniency = this.ccplayer.player.level().isClientSide() ? 0f : 2f;
-            if (this.getEquipProgress(leniency) <= 0.79f)
+            final float leniency = this.ccplayer.player.level().isClientSide()
+                    ? 0f
+                    : CCConfig.NETWORK_LENIENCY.get().floatValue();
+            if (this.getEquipProgress(leniency) <= 0.8f)
                 return false;
         }
 
@@ -220,7 +224,9 @@ public final class PlayerHand {
                 return false;
             if (swingType != Swing.Type.ATTACK)
                 return false;
-            final float leniency = this.ccplayer.player.level().isClientSide() ? 0f : 2f;
+            final float leniency = this.ccplayer.player.level().isClientSide()
+                    ? 0f
+                    : CCConfig.NETWORK_LENIENCY.get().floatValue();
             if (this.ccplayer.mainhand.getAttackRecovery(leniency) < 0.6f)
                 return false;
         }

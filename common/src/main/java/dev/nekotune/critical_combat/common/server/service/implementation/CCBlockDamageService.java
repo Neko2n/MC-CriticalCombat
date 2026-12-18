@@ -1,5 +1,6 @@
 package dev.nekotune.critical_combat.common.server.service.implementation;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import dev.nekotune.critical_combat.common.server.BlockDamageData;
@@ -11,11 +12,13 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class CCBlockDamageService implements IBlockDamageService {
 
+    private final HashMap<BlockState, BlockDamageData> blockDamageData = new HashMap<>();
+
     public CCBlockDamageService() {
     }
 
     @Override
     public Map<BlockState, BlockDamageData> blockDamageData() {
-        throw new UnsupportedOperationException("Unimplemented method 'blockDamageData'");
+        return this.blockDamageData;
     }
 }

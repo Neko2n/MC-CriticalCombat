@@ -2,6 +2,7 @@
     "item.critical_combat.dagger": "Dagger",
     "item.critical_combat.black_shard": "Black Shard",
 
+
     "subtitles.critical_combat.small_slash": "Small weapon slashes",
     "subtitles.critical_combat.spear_thrust": "Spear thrusts",
     "subtitles.critical_combat.spear_stab": "Spear hits",
@@ -11,10 +12,12 @@
     "subtitles.critical_combat.heavy_charge_swing": "Attack charges",
     "subtitles.critical_combat.heavy_charge_crit": "Attack overcharges",
 
+
     "critical_combat.configuration.title": "Critical Combat Configuration",
     "critical_combat.configuration.section.critical.combat.common.toml": "Common Settings",
     "critical_combat.configuration.section.critical.combat.common.toml.title": "Critical Combat Common Settings",
 
+    
     "config.critical_combat.procedural_weapon_types": "Procedural Weapon Types",
     "config.critical_combat.procedural_weapon_types.tooltip": "Whether items should be procedurally given weapon types. Set to false to only assign weapon types manually through datapacks.",
 
@@ -96,9 +99,15 @@
     "config.critical_combat.heavy_charge_sounds": "Heavy Attack Charging Sound Cues Enabled",
     "config.critical_combat.heavy_charge_sounds.tooltip": "Should sounds play when different stages of charge are reached while charging a heavy weapon swing.",
 
+    "config.critical_combat.charge_during_equip": "Can Charge Attacks While Equipping",
+    "config.critical_combat.charge_during_equip.tooltip": "Should the player be able to start charging attacks while their weapon is still equipping. If true, you can immediately begin charging as soon as you begin holding the item.",
+
     "config.critical_combat.weakness_overhaul": "Weakness Overhaul",
     "config.critical_combat.weakness_overhaul.tooltip": "Whether the Weakness effect should reduce attack damage by a compounding percentage instead of by a flat amount. Ensures Weakness is applied to all weapon types fairly.",
 
     "config.critical_combat.strength_overhaul": "Strength Overhaul",
-    "config.critical_combat.strength_overhaul.tooltip": "Whether the Strength effect should increase attack damage by a percentage instead of by a flat amount. Ensures Strength is applied to all weapon types fairly."
+    "config.critical_combat.strength_overhaul.tooltip": "Whether the Strength effect should increase attack damage by a percentage instead of by a flat amount. Ensures Strength is applied to all weapon types fairly.",
+
+    "config.critical_combat.network_leniency": "Network Leniency",
+    "config.critical_combat.network_leniency.tooltip": "How much leniency, in ticks, the server should give for all time-sensitive checks. Only change this if you know what you are doing."
 }

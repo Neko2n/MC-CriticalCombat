@@ -24,7 +24,7 @@ public enum AttackType implements StringRepresentable {
     COOLDOWN {
         @Override
         public boolean shouldCrit(final Player player, final Entity target) {
-            return CCPlayer_.get(player).attackStrength() > 0.9f
+            return CCPlayer_.get(player).attackStrength() > 0.8f
                     && player.fallDistance > 0.0f
                     && !player.onGround()
                     && !player.onClimbable()

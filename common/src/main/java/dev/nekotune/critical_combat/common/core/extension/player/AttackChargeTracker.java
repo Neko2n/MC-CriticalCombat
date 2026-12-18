@@ -1,6 +1,7 @@
 package dev.nekotune.critical_combat.common.core.extension.player;
 
 import dev.nekotune.critical_combat.platform.Platform;
+import dev.nekotune.critical_combat.common.CCConfig;
 import dev.nekotune.critical_combat.common.CriticalCombat;
 import dev.nekotune.critical_combat.common.core.content.AttackType;
 import dev.nekotune.critical_combat.common.core.extension.CCItem_;
@@ -120,9 +121,14 @@ public final class AttackChargeTracker {
     public boolean canCharge() {
         final Player player = this.ccplayer.player;
         final CCItem_ ccitem = CCItem_.get(player.getMainHandItem().getItem());
+        final float leniency = player.level().isClientSide()
+                ? 0f
+                : CCConfig.NETWORK_LENIENCY.get().floatValue();
         return ccitem.isAttackType(AttackType.CHARGE)
                 && !player.isUsingItem()
-                && player.isAlive();
+                && player.isAlive()
+                && (this.ccplayer.mainhand.getEquipProgress(leniency) >= 0.8f
+                        || CCConfig.CHARGE_DURING_EQUIP.get());
     }
 
     /**
