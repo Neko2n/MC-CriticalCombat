@@ -110,7 +110,7 @@ public final class AttackChargeTracker {
         if (player.isLocalPlayer()) {
             Platform.get().network().sendToServer(new StopChargingPayload());
             this.isChargingClientTracker = false;
-        } else if (!player.level().isClientSide) {
+        } else if (!player.level().isClientSide()) {
             player.getEntityData().set(this.isChargingAccessor, false);
         }
     }

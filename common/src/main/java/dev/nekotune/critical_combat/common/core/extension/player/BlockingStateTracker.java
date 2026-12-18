@@ -99,7 +99,7 @@ public final class BlockingStateTracker {
         strength = Mth.clamp(strength, 0f, 1f);
         final Player player = this.ccplayer.player;
         this.blockingStrengthClientTracker = strength;
-        if (!player.level().isClientSide)
+        if (!player.level().isClientSide())
             player.getEntityData().set(this.blockingStrengthAccessor, strength);
     }
 

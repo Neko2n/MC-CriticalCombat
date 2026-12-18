@@ -262,7 +262,7 @@ public final class CCPlayer_ {
 
         final CCItem_ ccitem = CCItem_.get(blockingItem.getItem());
         if (ccitem.canBlock()) {
-            if (!this.player.level().isClientSide) {
+            if (!this.player.level().isClientSide()) {
                 this.player.awardStat(Stats.ITEM_USED.get(blockingItem.getItem()));
             }
 
