@@ -2,7 +2,7 @@ package dev.nekotune.critical_combat.datagen;
 
 import java.util.concurrent.CompletableFuture;
 
-import dev.nekotune.critical_combat.CriticalCombat;
+import dev.nekotune.critical_combat.common.CriticalCombat;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.neoforged.bus.api.SubscribeEvent;
