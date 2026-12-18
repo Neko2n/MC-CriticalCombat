@@ -125,7 +125,6 @@ public class CCCrosshair {
         RenderSystem.defaultBlendFunc();
     }
 
-    // TODO fix indicator for dual wielding
     /**
      * Renders the crosshair's attack indicator to the GUI.
      * Derived from {@link Gui#renderCrosshair}
@@ -150,13 +149,19 @@ public class CCCrosshair {
 
         final float deltaTime = deltaTracker.getRealtimeDeltaTicks() / SharedConstants.TICKS_PER_SECOND;
         final CCPlayer_ ccplayer = CCPlayer_.get(localPlayer);
-        final float attackStrengthScale = ccplayer.attackStrength();
+        final float attackStrengthScale = Math.min(
+                Math.min(
+                        ccplayer.mainhand.getEquipProgress(partialTicks),
+                        ccplayer.offhand.getEquipProgress(partialTicks)),
+                Math.min(
+                        ccplayer.mainhand.getAttackRecovery(partialTicks),
+                        ccplayer.offhand.getAttackRecovery(partialTicks)));
         final Item mainhandItem = ccplayer.mainhand.getItemInHand().getItem();
-        final boolean holdingLightWeapon = CCItem_.get(mainhandItem)
+        final boolean spamMode = CCItem_.get(mainhandItem)
                 .isAttackType(AttackType.SPAM);
 
-        // LIGHT-type flash feedback
-        if (holdingLightWeapon) {
+        // Spam weapon "flash" feedback
+        if (spamMode) {
             flashIntensity = Math.max(0f, flashIntensity - deltaTime * 4f);
         } else {
             flashIntensity = 0f;
@@ -168,7 +173,7 @@ public class CCCrosshair {
         if (picked != null && picked instanceof LivingEntity
                 && attackStrengthScale >= 1.0F) {
             hasPickedEntity = localPlayer.getCurrentItemAttackStrengthDelay() > 5.0F
-                    || holdingLightWeapon;
+                    || spamMode;
             hasPickedEntity &= picked.isAlive();
             hasPickedEntity &= !ccplayer.attackCharge.canCharge()
                     || ccplayer.attackCharge.shouldSwing();
@@ -179,13 +184,13 @@ public class CCCrosshair {
         final int y = guiGraphics.guiHeight() / 2 - 7 + 16;
         final float heavyAttackCharge = ccplayer.attackCharge.get(partialTicks);
         final boolean isRendered = hasPickedEntity || attackStrengthScale < 1f
-                || (holdingLightWeapon && flashIntensity > 0f) || heavyAttackCharge > 0f;
+                || (spamMode && flashIntensity > 0f) || heavyAttackCharge > 0f;
         if (isRendered) {
             final float fillAmount;
-            if (holdingLightWeapon) {
+            if (spamMode) {
                 fillAmount = flashIntensity;
             } else {
-                if (heavyAttackCharge > 0f && attackStrengthScale == 1f) {
+                if (ccplayer.attackCharge.isCharging()) {
                     final float overflow = Math.max(0f, heavyAttackCharge - 1f);
                     final float curved = ccplayer.attackCharge.shouldSwing()
                             ? 1f + overflow * overflow
@@ -199,7 +204,7 @@ public class CCCrosshair {
                     fillAmount < 1f, hasPickedEntity);
 
             // Apply a color filter to the indicator as the player's heat increases
-            if (holdingLightWeapon) {
+            if (spamMode) {
                 RenderSystem.defaultBlendFunc();
                 guiGraphics.setColor(1f, 0.2f, 0.2f, ccplayer.attackHeat.get() * 0.5f);
                 this.blitAttackIndicator(guiGraphics, x, y, fillAmount,
