@@ -65,7 +65,6 @@ public final class CCPlayer_ {
     public final PlayerHand mainhand = new PlayerHand(this, InteractionHand.MAIN_HAND);
     public final PlayerHand offhand = new PlayerHand(this, InteractionHand.OFF_HAND);
 
-    private int combatWearCooldownTicks = 0;
     private int dualWieldFlipTicks = 0;
     private InteractionHand lastSwingHand = InteractionHand.MAIN_HAND;
     private @Nullable PlayerHand pendingAttackHand = null;
@@ -143,7 +142,6 @@ public final class CCPlayer_ {
         this.mainhand.tick();
         this.offhand.tick();
 
-        this.combatWearCooldownTicks = Math.max(this.combatWearCooldownTicks - 1, 0);
         this.dualWieldFlipTicks = Math.max(this.dualWieldFlipTicks - 1, 0);
 
         // Drain blocking strength while holding block
@@ -230,24 +228,6 @@ public final class CCPlayer_ {
 
     public void setLastSwingHand(final InteractionHand hand) {
         this.lastSwingHand = hand;
-    }
-
-    /**
-     * Starts a cooldown preventing the player's items from losing durability
-     * when attacking enemies.
-     * 
-     * @param cooldownTicks Number of ticks to prevent durability damage for
-     */
-    public void setCombatWearCooldown(final int cooldownTicks) {
-        this.combatWearCooldownTicks = cooldownTicks;
-    }
-
-    /**
-     * @return True if items should be able to take durability damage from attacking
-     *         enemies (if {@link CCPlayer_#combatWearCooldownTicks} == 0)
-     */
-    public boolean shouldApplyCombatWear() {
-        return this.combatWearCooldownTicks == 0;
     }
 
     /**

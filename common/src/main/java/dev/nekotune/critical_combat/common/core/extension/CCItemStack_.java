@@ -12,7 +12,6 @@ import dev.nekotune.critical_combat.mixin.minecraft.common.ItemStackMixin;
 import dev.nekotune.critical_combat.common.CCConfig;
 import dev.nekotune.critical_combat.common.core.content.AttackType;
 import dev.nekotune.critical_combat.common.core.content.registry.tags.CCItemTags;
-import dev.nekotune.critical_combat.common.core.extension.player.CCPlayer_;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -43,7 +42,7 @@ public final class CCItemStack_ {
     public static CCItemStack_ get(final ItemStack stack) {
         return ((ClassExtensionMixin<CCItemStack_>) (Object) stack).critical_combat$getExtension();
     }
-    
+
     /**
      * Checks if two items are the same, ignoring durability.
      * 
@@ -63,6 +62,7 @@ public final class CCItemStack_ {
     public final ItemStack stack;
     private @Nullable ItemAttributeModifiers cachedModifiers = null;
     private HashMap<Holder<Attribute>, Double> cachedAttributes = new HashMap<>();
+    private long combatWearCooldownEnd = 0L;
 
     public CCItemStack_(final ItemStack stack) {
         this.stack = stack;
@@ -84,7 +84,8 @@ public final class CCItemStack_ {
      * 
      * @param attribute The attribute to calculate the value for
      * @return The value of the attribute
-     * @implNote The calculated value is cached until the attribute modifiers change.
+     * @implNote The calculated value is cached until the attribute modifiers
+     *           change.
      */
     public double getAttributeValue(final Holder<Attribute> attribute) {
         final ItemAttributeModifiers modifiers = this.stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,
@@ -113,18 +114,14 @@ public final class CCItemStack_ {
 
         // Cancel durability loss if combat wear is on cooldown
         if (attacker != null && damage > 0 && this.stack.isDamageableItem()) {
-            final CCPlayer_ ccplayer = CCPlayer_.get(attacker);
-            if (ccplayer.shouldApplyCombatWear()) {
+            final long now = attacker.level().getGameTime();
+            if (now >= this.combatWearCooldownEnd) {
                 final double baseCooldownSecs = CCConfig.COMBAT_WEAR_COOLDOWN.get();
-                final double attackSpeed = attacker.getAttributeValue(Attributes.ATTACK_SPEED);
-                double cooldownSecs = baseCooldownSecs / 2D;
-                cooldownSecs = Math.min(baseCooldownSecs, cooldownSecs * attackSpeed);
-                int cooldownTicks = (int) Math.round(SharedConstants.TICKS_PER_SECOND * cooldownSecs);
+                int cooldownTicks = (int) Math.round(SharedConstants.TICKS_PER_SECOND * baseCooldownSecs);
                 final CCItem_ ccitem = CCItem_.get(this.stack.getItem());
-                if (!ccitem.isAttackType(AttackType.SPAM)) {
-                    cooldownTicks /= 2;
-                }
-                ccplayer.setCombatWearCooldown(cooldownTicks);
+                if (!ccitem.isAttackType(AttackType.SPAM))
+                    cooldownTicks /= 4;
+                this.combatWearCooldownEnd = now + cooldownTicks;
             } else {
                 ci.cancel();
             }
